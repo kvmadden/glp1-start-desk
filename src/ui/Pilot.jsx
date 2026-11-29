@@ -1,79 +1,91 @@
 import React from 'react';
+import { CASH, COHORT, MINUTES, PILOT, PLAN_AT_TARGET, REPLAY, TARGET, power } from '../engine/employerCase.js';
 
-// How a plan would prove the desk works. No outcome claim is made before a pilot.
+const P = power();
+const P8 = power({ ...PILOT, target: PILOT.baseline + 0.08 });
+const THIN = power({ ...PILOT, target: PILOT.baseline + 0.08, perStore: 24 });
+const pct = (x) => `${(100 * x).toFixed(1)}%`;
+const money = (x) => `${x < 0 ? '-' : ''}$${Math.round(Math.abs(x)).toLocaleString('en-US')}`;
+const STEP1 = [
+  'With approved access, replay eligible employer or PBM starts by first-fill store. Use enough claims runout for week 24, the same maintenance and 30-day gap rules, and adverse missing-outcome scenarios',
+  'Replace the assumed 40% baseline, 0.02 within-store correlation and five eligible starts per store per month with measured values. Check volume, fixable failures and power before recruiting stores',
+  'Time four stores and central delivery, with at least 10 observations per task and channel. Include retries, missed contacts and intake. Record why treatment breaks, and reprice labor',
+  'Obtain signed coverage-program fit, conditional renewal price, term, spend cap and eligible volume. Check pharmacy NPV at measured minutes and at 10% higher labor',
+];
 const CARDS = [
-  {
-    title: 'Logged on every patient',
-    lines: ['Each action the desk proposed and whether it happened, by when', 'Prescriber reply and days to reply', 'Side effects and the decision', 'Reason for any stop', 'Pharmacist minutes, and whether the store was short-staffed that day'],
-  },
-  {
-    title: 'What it answers',
-    lines: [
-      'Main: share of new starts with supply covering week 12, from claims, by arm',
-      'Share who reach week 12 with no unplanned restart',
-      'Days from step due to the next strength on file',
-      'Stops for side effects, and red flags sent the same day',
-      'Drug dollars spent on people who stopped before a maintenance dose',
-    ],
-  },
-  {
-    title: 'Stop rules, set in advance',
-    lines: [
-      'Safety: any red flag without same-day prescriber contact pauses enrollment for a clinical review',
-      'Burden: stop adding stores if desk stores miss their must-today actions on short-staffed days two weeks running',
-      'Prescribers: stop if a set share of prescribers ask to stop the faxes',
-      'Futility: an independent statistician checks at the halfway point and stops if the margin is out of reach',
-    ],
-  },
-  {
-    title: 'Decision',
-    lines: [
-      'Sell it if the desk arm beats usual care by the margin set in advance',
-      'If not, the action log shows whether the rules, the timing or the staffing fell short',
-      'Enroll for 8 weeks, read out once the last patient passes week 12 and claims settle',
-    ],
-  },
+  { title: 'One cohort, two denominators', lines: [
+    'Months 5 to 10: 92 matched stores, 46 per arm, with five eligible starts per store per month. That is 1,380 eligible starts in each arm',
+    'Assumed 80% take-up in service stores: 1,104 enrolled, three paid months each, 3,312 paid months. Last billing is month 12',
+    'Analyze all eligible starts by their first-fill store assignment, including refusals, store switches and prescriber stops. Only enrolled members are billed',
+  ] },
+  { title: 'Week-24 outcome', lines: [
+    'Qualifying maintenance at week 24 after the first fill, with no supply gap over 30 days, from employer or PBM pharmacy claims',
+    'Prespecify indication, drug and formulation rules using FDA labeling. This is an employer persistence outcome, not a Medicare Star Ratings measure',
+    'Wait for complete claims in month 16 or redate the waves. No rollout before the decision',
+  ] },
+  { title: 'Decision at month 16', lines: [
+    'Continue only with at least six points of observed lift, including under adverse missingness, and signed terms that fit the employer spend cap',
+    'Use actual net drug-spend differences plus service fees. The illustrative cap is $150 per eligible start. Both test and renewal pricing must fit the signed cap',
+    'Require wait and safety guardrails, contracted volume and nonnegative dated pharmacy NPV using actual test cash and signed future prices, in base and 10% higher labor cases',
+    'Stop on a wait or safety breach or a negative 80% one-sided lower bound. Otherwise hold rollout and change the test or terms',
+  ] },
+  { title: 'Guardrails and responsibility', lines: [
+    'Proposed wait limits: median no more than two minutes worse than usual care, peak-hour 90th percentile no more than five minutes worse',
+    'Any red flag without same-day prescriber contact stops enrollment for clinical review. Every dose decision stays with the prescriber',
+    'Both arms retain usual counseling. The head of Pharmacy Evolution would own test and rollout decisions with Finance sign-off',
+  ] },
 ];
 
 export default function Pilot() {
   return (
     <div className="page pilot">
       <section className="hero small">
-        <p className="eyebrow">No outcome claim yet</p>
-        <h1>The test that would <span className="hl">prove it</span>.</h1>
-        <p className="lede">Randomize stores, not patients. The same pharmacist would otherwise carry the desk's habits to usual-care patients.</p>
+        <p className="eyebrow">Proposed test, no outcome evidence yet</p>
+        <h1>Start with a baseline replay. <span className="hl">Fund the test separately.</span></h1>
+        <p className="lede">Reserve {REPLAY.hours} hours within the existing budget, about {money(REPLAY.budget)} at the loaded pharmacist rate. Finance checks the staffing mix. The replay can stop the idea before a {money(PLAN_AT_TARGET.cashToDecision)} net test commitment.</p>
       </section>
-
+      <section className="step1" aria-label="Step 1">
+        <div className="s1head">
+          <p className="a-label">Months 1 to 3, within existing budget</p>
+          <h2>Step 1: check the baseline, work and terms</h2>
+        </div>
+        <ul className="plist">{STEP1.map((l) => <li key={l}>{l}</li>)}</ul>
+        <details>
+          <summary>When the replay stops</summary>
+          <p className="sub">Stop if data or time-study coverage is incomplete at the hours cap, volume averages fewer than 30 eligible starts per store over six months, power falls below 80% at an eight-point true lift, or fewer than six failures per 100 starts appear fixable. Stop for unsigned terms, negative dated NPV in either labor case, or workload above staffed capacity or wait limits. The {MINUTES.pharmacist} pharmacist and {MINUTES.technician} technician minutes per paid month are assumptions to measure, not proven capacity.</p>
+        </details>
+      </section>
+      <p className="a-label thenlabel">If step 1 passes, seek separate test funding</p>
+      <div className="calcout">
+        <div><span className="big mono">{money(PLAN_AT_TARGET.cashToDecision)}</span><span className="sub">net cash through month 16, about {money(COHORT.grossCost)} gross before fees</span></div>
+        <div><span className="big mono">{money(COHORT.fees)}</span><span className="sub">test fees at {money(TARGET)} per paid month. Without renewal, NPV is {money(PLAN_AT_TARGET.noRenewalNpv)}</span></div>
+        <div><span className="big mono">{money(COHORT.employerSpend)}</span><span className="sub">illustrative added employer spend at six points, {money(COHORT.spendPerEligible)} per eligible start</span></div>
+      </div>
+      <p className="sub">The employer illustration adds {money(COHORT.extraDrug)} for two extra net fills per additional success to service fees. Extra successes are about {Math.round(COHORT.extraSuccesses)}. Actual claims differences determine the contract check.</p>
       <ol className="pflow" aria-label="Pilot design">
-        <li className="pstep"><span className="mono">Pick stores</span><strong>Pairs matched on weekly GLP&#8209;1 starts and pharmacist hours</strong></li>
+        <li className="pstep"><span className="mono">Match</span><strong>{PILOT.stores} stores on eligible starts and staffing</strong></li>
         <li className="parrow" aria-hidden="true">→</li>
-        <li className="pstep"><span className="mono">Randomize</span><strong>A coin flip within each pair</strong></li>
+        <li className="pstep"><span className="mono">Randomize</span><strong>Within pairs, {PILOT.perArm} stores per arm</strong></li>
         <li className="parrow" aria-hidden="true">→</li>
         <li className="parms">
-          <div className="pstep arm"><span className="mono">Usual care</span><strong>Counseling at pickup, as stores give it today</strong></div>
-          <div className="pstep arm hot"><span className="mono">Start Desk</span><strong>The desk's daily list, faxes and calls</strong></div>
+          <div className="pstep arm"><span className="mono">Usual care</span><strong>Existing counseling</strong></div>
+          <div className="pstep arm hot"><span className="mono">Service</span><strong>The desk, faxes and calls</strong></div>
         </li>
         <li className="parrow" aria-hidden="true">→</li>
-        <li className="pstep"><span className="mono">Week 12</span><strong>Supply covering week 12, by arm, from claims</strong></li>
+        <li className="pstep"><span className="mono">Week {PILOT.outcomeWeek}</span><strong>Maintenance and supply gaps, by assigned arm</strong></li>
       </ol>
-
       <div className="pcards">
-        {CARDS.map((c) => (
-          <article key={c.title} className="mcard">
-            <h3>{c.title}</h3>
-            <ul className="plist">{c.lines.map((l) => <li key={l}>{l}</li>)}</ul>
-          </article>
-        ))}
+        {CARDS.map((c) => <article key={c.title} className="mcard"><h3>{c.title}</h3><ul className="plist">{c.lines.map((l) => <li key={l}>{l}</li>)}</ul></article>)}
       </div>
-
-      <section className="checked" aria-label="Size and guardrails">
-        <h2>Before the first patient</h2>
+      <section className="checked" aria-label="Size and timing">
+        <h2>What the size can and cannot tell us</h2>
         <ul>
-          <li><span className="tick-mark" aria-hidden="true">✓</span>Size it from the stores' own prior-year week 12 rate, not a guessed effect</li>
-          <li><span className="tick-mark" aria-hidden="true">✓</span>Set the margin that would justify selling it, in writing</li>
-          <li><span className="tick-mark" aria-hidden="true">✓</span>Both arms keep usual counseling. No patient is denied a pharmacist</li>
-          <li><span className="tick-mark" aria-hidden="true">✓</span>Every dose decision stays with the prescriber in both arms</li>
+          <li><span className="tick-mark" aria-hidden="true">✓</span><span>At 30 eligible starts per store: {P.n.toLocaleString('en-US')} per arm, design effect {P.de.toFixed(2)}, standard error {(100 * P.se).toFixed(2)} points near the six-point bar. The baseline and correlation are planning assumptions</span></li>
+          <li><span className="tick-mark" aria-hidden="true">✓</span><span>A true six-point lift clears the six-point observed bar {pct(P.pScale)} of the time. At a true eight-point lift it clears {pct(P8.pScale)}, falling to {pct(THIN.pScale)} at 24 informative starts per store. These are normal approximations, not the full probability of continuation</span></li>
+          <li><span className="tick-mark" aria-hidden="true">✓</span><span>Month 4 setup, months 5 to 10 enroll, month 16 claims decision. Release {CASH.waveStores} stores for new starts in month {CASH.waveMonth}, then recheck before adding 400 in month {CASH.scaleMonth}</span></li>
+          <li><span className="tick-mark" aria-hidden="true">✓</span><span>Rollout assumes five paid starts per store per month, or 6.25 eligible at 80% take-up. That exceeds the test's five eligible. Sign at least 7,500 eligible starts a year for 100 stores and 37,500 for 500, then enforce paid-start commitments</span></li>
         </ul>
+        <p className="a-note">The synthetic desk illustrates the first 12 weeks. The proposed outcome is at week 24, using product-specific maintenance rules. Neither the desk nor this planning arithmetic has been clinically validated.</p>
       </section>
     </div>
   );

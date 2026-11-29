@@ -2,7 +2,7 @@
 
 Live: [glp1.kvmadden.com](https://glp1.kvmadden.com)
 
-**The insight.** Most GLP-1 stops are about money and supply, not side effects. In one health system's chart review of 288 people who stopped, 47.6% stopped for financial reasons (a denial, a coupon that ended, the cost) and 11.8% for shortage, against 14.6% for side effects ([Gasoyan et al., Obesity, 2026, via Cleveland Clinic](https://consultqd.clevelandclinic.org/cost-side-effects-top-reasons-for-quitting-glp-1s-for-obesity)). Each of those breaks has a date. Every step up is a new strength, so it needs a new prescription, often a new approval, sometimes stock the store does not carry. The prescriber and the plan each see part of that. The pharmacy sees all of it, days before the patient gives up.
+**The insight.** Money and supply were the leading reasons in one review of adults who discontinued an injectable GLP-1 for obesity, without type 2 diabetes. In one health system's chart review of 288 people who stopped, 47.6% stopped for financial reasons (a denial, a coupon that ended, the cost) and 11.8% for shortage, against 14.6% for side effects ([Gasoyan et al., Obesity, 2026, via Cleveland Clinic](https://consultqd.clevelandclinic.org/cost-side-effects-top-reasons-for-quitting-glp-1s-for-obesity)). Each of those breaks has a date. Every step up is a new strength, so it needs a new prescription, often a new approval, sometimes stock the store does not carry. The prescriber and the plan each see part of that. The pharmacy sees all of it, days before the patient gives up.
 
 **The tool.** A pharmacist's working desk for the first 12 weeks of GLP-1 therapy that turns each break into one action, dated before it hits: which of my new GLP-1 patients needs something today, and what exactly do I do?
 
@@ -21,7 +21,7 @@ The patients are synthetic. No real patient, prescriber or claim is used. Dose r
 - **Blockers before the next fill.** No prescription for the next strength, a prior authorization that names only the starting strength or ends first, a savings card that runs out, the next strength out of stock, and Medicare with weight as the only use, which Part D excludes and the Medicare GLP-1 Bridge may cover.
 - **What to say.** Each call has a script, and each fax is written out. Tirzepatide patients on the pill hear the label's 4-week backup advice at the start and around each step.
 - **Priority, not a pile.** Every patient always shows, grouped as cannot wait, this week, or on track, with the last day each action still works. On a thin staffing day the pharmacist filters to what cannot wait and knows exactly how long everything else can.
-- **For plans.** What a plan or employer buys per member, the monthly record it gets, what buyers pay for this today with sources, and the arithmetic for what must be true for the fee to pay back.
+- **For employers.** A proposed $30 per paid month, three-month service for commercially insured members of self-insured employers already covering GLP-1s for weight. Start with 120 hours of baseline replay, time study and signed terms, about $11,614 within the existing budget. A separate 92-store test would need $226,574 net after fees, about $325,934 gross before collections. The calculator distinguishes reclassified drug spend from savings and compares dated pharmacy cash flows with the employer's incremental spend.
 
 The pharmacist never changes a dose. Every dose decision is a request to the prescriber, unless a collaborative practice agreement says otherwise.
 
@@ -36,18 +36,26 @@ The pharmacist never changes a dose. Every dose decision is a request to the pre
 - **No outcome claims.** A guard test fails if the README, docs or app present an outcome number as the desk's result.
 - **Plain prose.** A guard test fails on local paths, em dashes, or semicolons in docs and in anything the desk writes.
 
-## How a pilot would prove it
+## Proposed evidence plan
 
-The desk makes no outcome claim yet. This is the test that would earn one.
+There is no outcome evidence yet. Neither the desk nor the planning arithmetic is clinically validated.
 
-1. **Pick stores** in pairs matched on weekly GLP-1 starts and pharmacist hours, and flip a coin within each pair. Randomizing stores, not patients, keeps one pharmacist from carrying the desk's habits to usual-care patients.
-2. **Usual care** gets counseling at pickup as stores give it today. **Desk stores** work the daily list, faxes and calls.
-3. **Log every action** the desk proposed and whether it happened by its date, prescriber replies and days to reply, side effects and decisions, reasons for any stop, pharmacist minutes, and whether the store was short-staffed that day.
-4. **Main measure:** share of new starts with supply covering week 12, from claims, by arm. Also: reaching week 12 with no unplanned restart, days from step due to the next strength on file, side-effect stops, red flags sent the same day, and drug dollars spent on people who stopped before a maintenance dose.
+**Step 1, months 1 to 3.** Reserve 120 hours within existing budget, about $11,614 at the loaded pharmacist rate, with Finance checking actual staffing mix. Replay approved employer or PBM claims using the same week-24 maintenance, 30-day gap and missing-outcome rules as the proposed test. Measure baseline, within-store correlation and volume. Time four stores and central delivery, at least 10 observations per task and channel, including retries, missed contacts and intake. Reprice measured labor and secure conditional renewal terms, coverage-program fit, price, term, spend cap and signed eligible volume.
 
-**Stop rules, set in advance.** Any red flag without same-day prescriber contact pauses enrollment for clinical review. Stop adding stores if desk stores miss their must-today actions on short-staffed days two weeks running. Stop if a set share of prescribers ask to stop the faxes. An independent statistician checks at the halfway point and stops for futility if the margin is out of reach.
+Stop at the hours cap if data or time-study coverage is insufficient. Stop for fewer than 30 eligible starts per store over six months, power below 80% at an eight-point true effect, fewer than six potentially fixable failures per 100 starts, unsigned terms, negative dated pharmacy NPV in base or 10% higher labor, or workload beyond staffed capacity or wait limits.
 
-Size it from the stores' own prior-year week 12 rate, and write down the margin that would justify selling it before the first patient. Both arms keep usual counseling, and every dose decision stays with the prescriber.
+**Separate test funding if step 1 passes.** Setup $150,000, central delivery $130,000 and store labor $45,934, less $99,360 fees, require $226,574 net through month 16. Gross cost is $325,934 before fees. Without renewal the modeled NPV is negative $215,014. These are hypothetical planning costs, not employer data.
+
+1. Match and randomize 92 stores, 46 per arm, keeping usual counseling in both arms. Months 5 to 10 enroll five eligible starts per store per month, 1,380 per arm. At 80% service-arm take-up, 1,104 enroll for three paid months each, 3,312 paid months. Last billing is month 12.
+2. Analyze all eligible starts by first-fill store assignment, including refusals, store switches and prescriber stops. Assess qualifying maintenance at week 24 with no supply gap over 30 days. Prespecify drug, indication and formulation rules using FDA labeling. This is not a Medicare Star Ratings measure.
+3. Wait for complete claims at month 16 or redate rollout. Six points of observed lift is the continuation bar, including under adverse missingness. Use actual net drug-spend differences plus fees against the signed employer cap. The illustrative cap is $150 per eligible start. With two extra net fills per additional success, six points would mean $193,600 added employer spend, or $140.29 per eligible start, including fees.
+4. Continue only with safety and wait guardrails, contracted volumes and nonnegative dated pharmacy NPV using actual pilot cash and signed renewal prices, both at base labor and 10% higher labor. Stop on a wait or safety breach or a negative 80% one-sided lower bound. Otherwise hold rollout and change the test or terms. The head of Pharmacy Evolution would own decisions with Finance sign-off.
+
+**Size and interpretation.** At an assumed 40% baseline, 30 eligible starts per store and within-store correlation 0.02, the design effect is 1.58 and standard error 2.36 points near the bar. A true six-point lift clears the six-point observed bar 50% of the time. At a true eight-point lift, this is 80.1%, or 78.4% at 24 informative starts per store. These are normal approximations for the lift threshold alone. The full continuation probability is unknown.
+
+**Gated rollout.** 100 stores at month 17 for new starts, then recheck before adding 400 in month 23. Five paid starts per store per month needs 6.25 eligible at 80% take-up, above the test's five eligible. The signed eligible-start commitments are 7,500 and 37,500 a year, with 4,050 and 30,000 in the respective added stores. At $30 the 100-store stage still loses about $804 per steady month. Peak modeled funding is $259,134. The 36-month NPV is positive $348,914 only if the assumed staged rollout occurs. Payback is month 28.
+
+The proposed wait limits are median no more than two minutes worse than usual care and peak-hour 90th percentile no more than five minutes worse. Any red flag without same-day prescriber contact stops enrollment for clinical review. Every dose decision stays with the prescriber.
 
 ## What it can't do
 
@@ -57,7 +65,7 @@ Size it from the stores' own prior-year week 12 rate, and write down the margin 
 - **It reads what the store has.** Fills, prescriptions on file, prior authorization and stock from the pharmacy system, and side effects the patient reports. No labs, weights or clinic notes.
 - **It covers four injectables.** Not oral semaglutide, orforglipron or compounded products.
 - **It does not grade severity for the pharmacist.** Mild, moderate and severe come from the conversation, and the pharmacist's judgment stays in charge.
-- **The payer case is not medical savings.** Prime found no medical cost offset at 3 years. The case is a higher share of drug dollars reaching a working dose, plus an auditable record.
+- **The employer case assumes no medical savings.** Prime's matched observational study found no medical-cost offset at three years. The $28.45 per paid month proxy at six points only reclassifies prior drug spend. It does not establish willingness to pay. The dated pharmacy floor is $25.98, or $27.37 at 10% higher labor. Renewal requires signed terms and an incremental-spend cap.
 
 ## Run it
 
