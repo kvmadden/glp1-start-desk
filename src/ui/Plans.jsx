@@ -160,7 +160,7 @@ export default function Plans() {
         <article className="mcard">
           <h3>Lead buyer: employers</h3>
           <p>Self-insured employers that already cover GLP-1s for weight, buying through their PBM, and testing whether pharmacist support helps more eligible starts reach maintenance. Coverage-program fit and renewal terms must be agreed in advance.</p>
-          <p className="sub">The stop reasons on the Insight page come from 288 adults with obesity and without type 2 diabetes, about 77% privately insured (<a href={SRC.cleveland.url} {...ext}>{SRC.cleveland.text}</a>). That is the population an employer covers for weight.</p>
+          <p className="sub">The stop reasons on the Insight page come from 288 adults with overweight or obesity and without type 2 diabetes, about 77% privately insured (<a href={SRC.cleveland.url} {...ext}>{SRC.cleveland.text}</a>). This is context for weight-management support. It does not measure this proposed service.</p>
           <Coverage />
         </article>
         <article className="mcard">
