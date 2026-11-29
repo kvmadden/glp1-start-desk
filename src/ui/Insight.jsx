@@ -185,8 +185,8 @@ export default function Insight({ data, go }) {
       <section className="a-lead">
         <div className="a-leadtext">
           <p className="a-kicker">Why GLP-1 starts fail</p>
-          <h1>Most GLP-1 stops are about <em>money and supply</em>, not side effects.</h1>
-          <p className="a-stand">In one health system's review of 288 people who stopped, denials, ended coupons, cost and shortages explain 59.4% of stops. Side effects explain 14.6%.</p>
+          <h1>In one obesity review, <em>money and supply</em> led the reasons for stopping.</h1>
+          <p className="a-stand">One health system reviewed 288 adults who stopped a GLP-1 prescribed for obesity. None had type 2 diabetes. Denials, ended coupons, cost and shortages explain 59.4% of their stops. Side effects explain 14.6%.</p>
           <p className="a-source">Source: <a href={REASONS_SOURCE.url} target="_blank" rel="noreferrer">Gasoyan et al., Obesity, 2026, via Cleveland Clinic</a></p>
         </div>
         <ReasonsChart />
@@ -207,7 +207,7 @@ export default function Insight({ data, go }) {
         <h2>So the desk turns each break into one action, dated before it hits.</h2>
         <div className="a-ctas">
           <button className="a-btn" onClick={() => go('desk')}>Open today's work list</button>
-          <button className="a-link" onClick={() => go('plans')}>What a plan would pay for →</button>
+          <button className="a-link" onClick={() => go('plans')}>What an employer would pay for →</button>
         </div>
       </section>
     </div>

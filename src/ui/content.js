@@ -10,7 +10,7 @@ export const REASONS = [
   { label: 'Unknown', pct: 11.1, kind: 'quiet' },
   { label: 'Other', pct: 10.8, kind: 'quiet' },
 ];
-export const REASONS_SOURCE = { text: 'Money and shortage together: 59.4%. Gasoyan et al., Obesity, 2026, a chart review of 288 people who stopped at one health system, via Cleveland Clinic', url: 'https://consultqd.clevelandclinic.org/cost-side-effects-top-reasons-for-quitting-glp-1s-for-obesity' };
+export const REASONS_SOURCE = { text: 'Money and shortage together: 59.4%. Gasoyan et al., Obesity, 2026, a chart review of 288 adults with obesity and without type 2 diabetes who stopped, at one health system, via Cleveland Clinic', url: 'https://consultqd.clevelandclinic.org/cost-side-effects-top-reasons-for-quitting-glp-1s-for-obesity' };
 
 // Who can see each break before the patient stops. Kevin's read of how the information flows today.
 export const SEES = {
