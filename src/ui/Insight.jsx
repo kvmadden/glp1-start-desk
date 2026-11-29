@@ -19,7 +19,7 @@ function ReasonsChart() {
   return (
     <figure className="a-fig">
       <figcaption className="a-figtitle">Why people stopped, share of 288 stops</figcaption>
-      <svg viewBox={`0 0 ${W} ${H}`} className="a-reasons" role="img" aria-label="Reasons for stopping: money 47.6%, shortage 11.8%, side effects 14.6%, unknown 11.1%, other 10.8%">
+      <svg viewBox={`0 0 ${W} ${H}`} className="a-reasons" role="img" aria-label={`Reasons for stopping: ${REASONS.map((r) => `${r.label}: ${r.pct}%`).join(', ')}`}>
         {[0, 10, 20, 30, 40, 50].map((t) => (
           <g key={t}>
             <line x1={x(t)} x2={x(t)} y1={T - 8} y2={H} className="a-grid" />
@@ -185,8 +185,8 @@ export default function Insight({ data, go }) {
       <section className="a-lead">
         <div className="a-leadtext">
           <p className="a-kicker">Why GLP-1 starts fail</p>
-          <h1>In one obesity review, <em>money and supply</em> led the reasons for stopping.</h1>
-          <p className="a-stand">One health system reviewed 288 adults who stopped a GLP-1 prescribed for obesity. None had type 2 diabetes. Denials, ended coupons, cost and shortages explain 59.4% of their stops. Side effects explain 14.6%.</p>
+          <h1>In one GLP-1 review, <em>money and supply</em> led the reasons for stopping.</h1>
+          <p className="a-stand">One health system reviewed 288 adults with overweight or obesity who stopped injectable semaglutide or tirzepatide. None had type 2 diabetes. Denials, ended coupons, cost and shortages explain 59.4% of their stops. Side effects explain 14.6%.</p>
           <p className="a-source">Source: <a href={REASONS_SOURCE.url} target="_blank" rel="noreferrer">Gasoyan et al., Obesity, 2026, via Cleveland Clinic</a></p>
         </div>
         <ReasonsChart />

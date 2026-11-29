@@ -30,3 +30,14 @@ describe('no simulated outcome claims', () => {
     for (const x of [...WHY_STOP, ...ANCHORS]) expect(x.url, x.text).toMatch(/^https:\/\//);
   });
 });
+
+describe('complete sourced stopping reasons', () => {
+  it('shows all seven categories summing to the published total and scopes the cohort', async () => {
+    const { REASONS, REASONS_SOURCE } = await import('../src/ui/content.js');
+    expect(REASONS).toHaveLength(7);
+    expect(Math.round(REASONS.reduce((n, r) => n + r.pct, 0) * 10) / 10).toBe(100);
+    expect(REASONS.find((r) => r.label === 'Other').pct).toBe(10.8);
+    expect(REASONS_SOURCE.text).toContain('overweight or obesity');
+    expect(REASONS_SOURCE.text).toContain('without type 2 diabetes');
+  });
+});
