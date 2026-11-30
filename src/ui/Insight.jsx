@@ -44,6 +44,10 @@ function ReasonsChart() {
           </g>
         )}
       </svg>
+      <div className="a-study-source">
+        <p>One health system reviewed 288 adults with overweight or obesity who stopped injectable semaglutide or tirzepatide. None had type 2 diabetes.</p>
+        <a href={REASONS_SOURCE.url} target="_blank" rel="noreferrer">Gasoyan et al., <i>Obesity</i>, 2026, via Cleveland Clinic</a>
+      </div>
     </figure>
   );
 }
@@ -198,23 +202,31 @@ function BreakStrip({ data, go }) {
         </svg>
         {active && <TimelineTip id={tipId} mark={active} />}
       </div>
-      <p className="a-note">Today ({dateLabel(0)}) includes urgent calls and existing gaps. Later dates show the fill at risk. A call or fax may be due earlier. {unplotted} {unplotted === 1 ? 'patient has' : 'patients have'} no follow-up plotted. The work list also includes routine check-ins and procedure reminders. {fine && 'Select a dot to open the patient.'}</p>
-      {!fine && <details className="a-followups">
-        <summary>View {pts.length} dated follow-ups</summary>
-        <ul>{pts.map(q => (
-          <li key={q.p.id}><a href={`#/desk?p=${q.p.id}`}>
-            <strong>{q.p.name}</strong>{timelineTiming(q)} {q.p.analysis.action.title}
-          </a></li>
-        ))}</ul>
-      </details>}
-      {!fine && <button className="a-link a-open" onClick={() => go('desk')}>Open the work list →</button>}
+      <div className="a-timeline-notes">
+        <dl className="a-chart-notes">
+          <div><dt>Today <span>({dateLabel(0)})</span></dt><dd>Urgent calls and existing gaps.</dd></div>
+          <div><dt>Next fill</dt><dd>Later dates show the fill at risk. A call or fax may be due earlier.</dd></div>
+        </dl>
+        <div className="a-chart-access">
+          {fine ? <p>Select a dot to open its work item.</p> : <details className="a-followups">
+            <summary>View {pts.length} dated follow-ups</summary>
+            <ul>{pts.map(q => (
+              <li key={q.p.id}><a href={`#/desk?p=${q.p.id}`}>
+                <strong>{q.p.name}</strong>{timelineTiming(q)} {q.p.analysis.action.title}
+              </a></li>
+            ))}</ul>
+          </details>}
+          <p>{unplotted} {unplotted === 1 ? 'patient has' : 'patients have'} no follow-up plotted. The work list includes routine check-ins and procedure reminders.</p>
+          <button className="a-link a-open" onClick={() => go('desk')}>Open the work list →</button>
+        </div>
+      </div>
     </figure>
   );
 }
 
-function Harvey({ s }) {
+function Harvey({ s, decorative = false }) {
   return (
-    <svg width="16" height="16" viewBox="0 0 16 16" className={`a-hv ${s}`} aria-label={s === 'yes' ? 'Sees it' : s === 'maybe' ? 'Sometimes' : 'Does not see it'}>
+    <svg width="16" height="16" viewBox="0 0 16 16" className={`a-hv ${s}`} aria-hidden={decorative || undefined} aria-label={decorative ? undefined : s === 'yes' ? 'Sees it' : s === 'maybe' ? 'Sometimes' : 'Does not see it'}>
       <circle cx="8" cy="8" r="6.5" />
       {s === 'maybe' && <path d="M8 1.5 A6.5 6.5 0 0 1 8 14.5 Z" />}
     </svg>
@@ -223,24 +235,33 @@ function Harvey({ s }) {
 
 function WhoSees() {
   return (
-    <div className="a-table" role="table" aria-label="Who sees each break before the patient stops">
-      <div className="a-tr a-th" role="row">
-        <span role="columnheader">Break</span>
-        {WHO.map((w) => <span key={w} role="columnheader" className={w === 'Pharmacy' ? 'hot' : ''}>{w}</span>)}
-      </div>
-      {BREAK_LANES.filter((b) => SEES[b.key]).map((b) => (
-        <div className="a-tr" role="row" key={b.key}>
-          <span role="rowheader" className="a-rh">{b.label}</span>
-          {SEES[b.key].map((s, i) => (
-            <span role="cell" key={i} className={i === 2 ? 'hot' : ''}>
-              <Harvey s={s} />
-              {SEES_NOTE[b.key][i] && <small>{SEES_NOTE[b.key][i]}</small>}
-            </span>
-          ))}
+    <figure className="a-visibility">
+      <div className="a-table" role="table" aria-label="Who sees each break before the patient stops">
+        <div className="a-tr a-th" role="row">
+          <span role="columnheader">Break</span>
+          {WHO.map((w) => <span key={w} role="columnheader" className={w === 'Pharmacy' ? 'hot' : ''}>{w}</span>)}
         </div>
-      ))}
-      <p className="a-note a-key"><span><Harvey s="yes" /> sees it in the normal course of work</span> <span><Harvey s="maybe" /> only sometimes</span> <span><Harvey s="no" /> does not see it.</span> Kevin's read of who holds the information today, from more than 15 years in pharmacy, not a measured result.</p>
-    </div>
+        {BREAK_LANES.filter((b) => SEES[b.key]).map((b) => (
+          <div className="a-tr" role="row" key={b.key}>
+            <span role="rowheader" className="a-rh">{b.label}</span>
+            {SEES[b.key].map((s, i) => (
+              <span role="cell" key={i} className={i === 2 ? 'hot' : ''}>
+                <Harvey s={s} />
+                {SEES_NOTE[b.key][i] && <small>{SEES_NOTE[b.key][i]}</small>}
+              </span>
+            ))}
+          </div>
+        ))}
+      </div>
+      <figcaption>
+        <ul className="a-key" aria-label="Visibility key">
+          <li><Harvey s="yes" decorative />Sees it in routine work</li>
+          <li><Harvey s="maybe" decorative />Sometimes sees it</li>
+          <li><Harvey s="no" decorative />Does not see it</li>
+        </ul>
+        <p>Kevin Madden’s assessment, based on more than 15 years in pharmacy. Visibility was not measured.</p>
+      </figcaption>
+    </figure>
   );
 }
 
@@ -251,8 +272,7 @@ export default function Insight({ data, go }) {
         <div className="a-leadtext">
           <p className="a-kicker">Why GLP-1 starts fail</p>
           <h1>In one GLP-1 review, <em>money and supply</em> led the reasons for stopping.</h1>
-          <p className="a-stand">One health system reviewed 288 adults with overweight or obesity who stopped injectable semaglutide or tirzepatide. None had type 2 diabetes. Denials, ended coupons, cost and shortages explain 59.4% of their stops. Side effects explain 14.6%.</p>
-          <p className="a-source">Source: <a href={REASONS_SOURCE.url} target="_blank" rel="noreferrer">Gasoyan et al., Obesity, 2026, via Cleveland Clinic</a></p>
+          <p className="a-stand">Denials, ended coupons, cost and shortages accounted for 59.4% of stops in the review. Side effects accounted for 14.6%.</p>
         </div>
         <ReasonsChart />
       </section>

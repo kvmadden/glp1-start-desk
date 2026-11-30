@@ -42,6 +42,47 @@ async function checkFax(page) {
   await page.emulateMedia({ media: 'screen' })
 }
 
+async function checkTooltipBox(tip) {
+  const box = await tip.evaluate(el => {
+    const r = el.getBoundingClientRect()
+    const range = document.createRange()
+    range.selectNodeContents(el)
+    const t = range.getBoundingClientRect()
+    const mastBottom = document.querySelector('.a-mast').getBoundingClientRect().bottom
+    return {
+      text: el.textContent,
+      radius: getComputedStyle(el).borderRadius,
+      textInsets: [t.left - r.left, t.top - r.top, r.right - t.right, r.bottom - t.bottom],
+      viewportInsets: [r.left, r.top - mastBottom, innerWidth - r.right, innerHeight - r.bottom],
+    }
+  })
+  assert.equal(box.radius, '4px', 'All four tooltip corners must compute to 4px')
+  assert.ok([...box.textInsets, ...box.viewportInsets].every(inset => inset >= -1), JSON.stringify(box))
+  return box.text
+}
+
+async function checkChartNotes(page) {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.goto(base + '/#/why')
+  const figure = page.locator('.a-fig.wide')
+  assert.deepEqual(await figure.locator('dt').allTextContents(), ['Today (Nov 24)', 'Next fill'])
+  assert.match(await figure.locator('dd').last().innerText(), /call or fax may be due earlier/)
+  const summary = figure.locator('summary')
+  await summary.focus()
+  await page.keyboard.press('Enter')
+  const workItems = figure.locator('details[open]').getByRole('link')
+  assert.equal(await workItems.count(), 22)
+  await page.keyboard.press('Tab')
+  assert.ok(await workItems.first().evaluate(el => el === document.activeElement))
+  const key = page.getByRole('list', { name: 'Visibility key' })
+  assert.equal(await key.getByRole('listitem').count(), 3)
+  assert.match(await page.locator('.a-visibility figcaption p').innerText(), /Visibility was not measured/)
+  const footer = page.getByRole('contentinfo')
+  assert.match(await footer.innerText(), /only public or synthetic data/)
+  assert.equal(await footer.getByRole('link').getAttribute('href'), '#/pilot')
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+}
+
 async function checkTimeline(page) {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto(base + '/#/why')
@@ -58,15 +99,7 @@ async function checkTimeline(page) {
       const tip = document.querySelector('[role="tooltip"]')
       return tip && document.querySelector('.a-strip a:hover')?.getAttribute('aria-describedby') === tip.id
     })
-    const rects = await tip.evaluate(el => {
-      const r = el.getBoundingClientRect()
-      const text = document.createRange()
-      text.selectNodeContents(el)
-      const t = text.getBoundingClientRect()
-      return { text: el.textContent, left: t.left-r.left, right: r.right-t.right, top: r.top, bottom: r.bottom, mast: document.querySelector('.a-mast').getBoundingClientRect().bottom, height: innerHeight }
-    })
-    assert.ok(rects.left >= -1 && rects.right >= -1 && rects.top >= rects.mast-1 && rects.bottom <= rects.height+1, JSON.stringify(rects))
-    dates.push(rects.text)
+    dates.push(await checkTooltipBox(tip))
   }
   assert.equal(new Set(dates).size, 22)
   assert.ok(dates.some(text => text.includes('Hana Calloway') && text.includes('Next fill Nov 29. Fax prescriber today (Nov 24).')))
@@ -78,7 +111,9 @@ async function checkTimeline(page) {
   await tip.waitFor()
   assert.equal(await links.first().getAttribute('aria-describedby'), await tip.getAttribute('id'))
   await page.keyboard.press('Tab')
-  assert.ok(await links.nth(1).evaluate(el => el === document.activeElement))
+  assert.ok(await links.nth(1).evaluate(el => el === document.activeElement && el.matches(':focus-visible')))
+  assert.equal(await links.nth(1).getAttribute('aria-describedby'), await tip.getAttribute('id'))
+  await checkTooltipBox(tip)
   await page.keyboard.press('Escape')
   await tip.waitFor({ state: 'hidden' })
   await page.keyboard.press('Enter')
@@ -95,6 +130,7 @@ async function checkTimeline(page) {
       ...[320,390,430,760,761,768,844,1024,1440].map(w => [`Masthead at ${w}px`, () => checkMasthead(page,w)]),
       ['Synthetic fax in screen and print', () => checkFax(page)],
       ['Timeline hover and keyboard', () => checkTimeline(page)],
+      ['Narrow chart notes and dated work items', () => checkChartNotes(page)],
     ]) {
       try { await run(); console.log('PASS', name) }
       catch (error) { failures.push(name); console.error('FAIL', name, error.message) }

@@ -61,7 +61,12 @@ function Ladder() {
           </li>
         ))}
       </ol>
-      <p className="a-note">Wages: <a href={SRC.rph.url} {...ext}>{SRC.rph.text}</a> and <a href={SRC.tech.url} {...ext}>{SRC.tech.text}</a>, divided by 0.70 because wages are 70% of employer cost (<a href={SRC.ecec.url} {...ext}>{SRC.ecec.text}</a>). Minutes are an assumption that step 1 times in four stores. The floor and payback come from the dated 36-month planning model with setup and rollout costs. All volumes, staffing minutes and effects are assumptions.</p>
+      <dl className="a-chart-notes">
+        <div><dt>Labor cost</dt><dd>Median wages are divided by 0.70 because wages account for 70% of employer cost.
+          <div className="a-wage-sources"><a href={SRC.rph.url} {...ext}>{SRC.rph.text}</a><a href={SRC.tech.url} {...ext}>{SRC.tech.text}</a><a href={SRC.ecec.url} {...ext}>{SRC.ecec.text}</a></div>
+        </dd></div>
+        <div><dt>Model assumptions</dt><dd>The 36-month model includes setup and rollout costs in its price floor and payback. Volume, staffing minutes and effects are assumptions. The baseline replay times the work in four stores.</dd></div>
+      </dl>
     </section>
   );
 }
@@ -149,9 +154,12 @@ export default function Plans() {
               <li key={o.y}><span className="oy">{o.y}</span><span className="otrack"><i style={{ width: `${(o.v / 7071) * 100}%`, animationDelay: `${120 + i * 120}ms` }} /></span><span className="mono ov">+{money0(o.v)}</span></li>
             ))}
           </ol>
-          <p className="sub"><a href={OFFSET_SOURCE.url} {...ext}>{OFFSET_SOURCE.text}</a>. Medical spend was not lower, even in adherent members.</p>
+          <div className="a-study-source">
+            <p>Prime found higher total costs in each year. Medical spend was not lower, even in adherent members. This matched observational study did not test the proposed service.</p>
+            <a href={OFFSET_SOURCE.url} {...ext}>{OFFSET_SOURCE.text}</a>
+          </div>
         </div>
-        <p className="sub">Prime's matched observational study found higher total costs in each year, with no medical-cost offset. It does not estimate the effect of this proposed service. <a href="#/pilot">See the baseline replay and test design.</a></p>
+        <a href="#/pilot">See the baseline replay and test design.</a>
       </section>
 
       <Ladder />
