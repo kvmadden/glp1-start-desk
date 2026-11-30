@@ -56,7 +56,7 @@ async function checkTimeline(page) {
     await tip.waitFor()
     await page.waitForFunction(() => {
       const tip = document.querySelector('[role="tooltip"]')
-      return tip && tip.textContent.includes(document.querySelector('.a-strip a:hover')?.getAttribute('aria-label').split(',')[0] || '!')
+      return tip && document.querySelector('.a-strip a:hover')?.getAttribute('aria-describedby') === tip.id
     })
     const rects = await tip.evaluate(el => {
       const r = el.getBoundingClientRect()
@@ -69,6 +69,8 @@ async function checkTimeline(page) {
     dates.push(rects.text)
   }
   assert.equal(new Set(dates).size, 22)
+  assert.ok(dates.some(text => text.includes('Hana Calloway') && text.includes('Next fill Nov 29. Fax prescriber today (Nov 24).')))
+  assert.ok(dates.some(text => text.includes('Hector Iqbal') && text.includes('Next fill Dec 15. Fax prescriber by Dec 12.')))
   await page.keyboard.press('Escape')
   await tip.waitFor({ state: 'hidden' })
   await page.mouse.move(1,1)

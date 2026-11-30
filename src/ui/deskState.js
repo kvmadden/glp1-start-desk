@@ -12,6 +12,16 @@ export function breakPoints(data) {
 }
 export const BREAK_LANES = BREAKS;
 
+// The plotted date describes the fill at risk. A call or fax can be due earlier.
+export function timelineTiming({ p, b }) {
+  const { kind, by, type } = p.analysis.action;
+  const fill = type === 'refill' ? 'Refill due' : 'Next fill';
+  const affected = b.day > 0 ? `${fill} ${dateLabel(b.day)}.` : '';
+  if (by == null) return affected;
+  const due = by <= 0 ? `today (${dateLabel(0)})` : by === b.day ? 'that day' : `by ${dateLabel(by)}`;
+  return [affected, `${KIND[kind].label} ${due}.`].filter(Boolean).join(' ');
+}
+
 const now = () => new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 
 // A retail barrier can coexist with an urgent clinical action.

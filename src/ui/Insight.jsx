@@ -3,7 +3,7 @@ import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'reac
 import { REASONS, REASONS_SOURCE, SEES, SEES_NOTE, WHO } from './content.js';
 import { useNarrow, useFinePointer } from './bits.jsx';
 import { dateLabel } from './format.js';
-import { breakPoints, BREAK_LANES } from './deskState.js';
+import { breakPoints, BREAK_LANES, timelineTiming } from './deskState.js';
 
 // Chart 1: why people stop, annotated in place.
 function ReasonsChart() {
@@ -120,8 +120,8 @@ function TimelineTip({ id, mark }) {
   }, [mark]);
   return (
     <div id={id} className="a-tip" ref={ref} role="tooltip">
-      <strong>{mark.q.p.name} · {dateLabel(mark.q.b.day)}</strong>
-      {mark.q.p.analysis.action.title}
+      <strong>{mark.q.p.name}</strong>
+      <span>{timelineTiming(mark.q)}</span> {mark.q.p.analysis.action.title}
     </div>
   );
 }
@@ -135,6 +135,9 @@ function BreakStrip({ data, go }) {
   const [focus, setFocus] = useState(null);
   const active = fine && (hover || focus);
   const tipId = useId();
+  useEffect(() => {
+    if (!fine) { setHover(null); setFocus(null); }
+  }, [fine]);
   useEffect(() => {
     if (!active) return;
     const dismiss = event => {
@@ -161,45 +164,46 @@ function BreakStrip({ data, go }) {
     <figure className="a-fig wide">
       <figcaption className="a-figtitle">{pts.length} of {total} synthetic patients have a follow-up on this timeline</figcaption>
       <div className="a-plot" onMouseLeave={() => setHover(null)}>
-      <svg viewBox={`0 0 ${W} ${H}`} className="a-strip" role={fine ? 'group' : 'img'} aria-label={`Follow-ups over the next ${horizon} days`}>
-        {weekTicks.map((d) => (
-          <g key={d}>
-            <line x1={x(d)} x2={x(d)} y1={T - 6} y2={H} className="a-grid" />
-            <text x={x(d)} y={T - 14} className="a-tick" textAnchor={d === horizon ? 'end' : d === 0 ? 'start' : 'middle'}>{d === 0 ? 'Today' : dateLabel(d)}</text>
-          </g>
-        ))}
-        {BREAK_LANES.map((ln, i) => {
-          const n = pts.filter((q) => q.b.key === ln.key).length;
-          return (
-            <g key={ln.key}>
-              <line x1={narrow ? 0 : L} x2={W - R + 12} y1={yOf(i)} y2={yOf(i)} className="a-lane" />
-              {narrow ? <text x={0} y={yOf(i) - 16} className="a-lanel">{ln.label}</text> : <text x={L - 24} y={yOf(i) + 5} className="a-lanel" textAnchor="end">{ln.label}</text>}
-              <text x={W} y={yOf(i) + 5} className="a-count" textAnchor="end">{n}</text>
+        <svg viewBox={`0 0 ${W} ${H}`} className="a-strip" role={fine ? 'group' : 'img'} aria-label={`Next fill at risk or urgent follow-up over the next ${horizon} days`}>
+          {weekTicks.map((d) => (
+            <g key={d}>
+              <line x1={x(d)} x2={x(d)} y1={T - 6} y2={H} className="a-grid" />
+              <text x={x(d)} y={T - 14} className="a-tick" textAnchor={d === horizon ? 'end' : d === 0 ? 'start' : 'middle'}>{d === 0 ? 'Today' : dateLabel(d)}</text>
             </g>
-          );
-        })}
-        {placed.map(({ q, ln, cx, cy, hit }) => (fine ? (
-          <a key={q.p.id} className={`a-dot ${ln.kind}`} href={`#/desk?p=${q.p.id}`}
-            aria-label={`${q.p.name}, ${dateLabel(q.b.day)}, open patient`}
-            aria-describedby={active && active.q.p.id === q.p.id ? tipId : undefined}
-            onMouseEnter={event => setHover({ q, link: event.currentTarget })}
-            onFocus={event => { setHover(null); setFocus({ q, link: event.currentTarget }); }}
-            onBlur={() => setFocus(null)}>
-            <rect x={hit.x0} y={hit.y0} width={hit.x1 - hit.x0} height={hit.y1 - hit.y0} className="hit" />
-            <circle cx={cx} cy={cy} r={narrow ? 6 : 7} />
-          </a>
-        ) : (
-          <circle key={q.p.id} className={`a-dot still ${ln.kind}`} cx={cx} cy={cy} r={narrow ? 6 : 7} />
-        )))}
-      </svg>
-      {active && <TimelineTip id={tipId} mark={active} />}
+          ))}
+          {BREAK_LANES.map((ln, i) => {
+            const n = pts.filter((q) => q.b.key === ln.key).length;
+            return (
+              <g key={ln.key}>
+                <line x1={narrow ? 0 : L} x2={W - R + 12} y1={yOf(i)} y2={yOf(i)} className="a-lane" />
+                {narrow ? <text x={0} y={yOf(i) - 16} className="a-lanel">{ln.label}</text> : <text x={L - 24} y={yOf(i) + 5} className="a-lanel" textAnchor="end">{ln.label}</text>}
+                <text x={W} y={yOf(i) + 5} className="a-count" textAnchor="end">{n}</text>
+              </g>
+            );
+          })}
+          {placed.map(({ q, ln, cx, cy, hit }) => (fine ? (
+            <a key={q.p.id} className={`a-dot ${ln.kind}`} href={`#/desk?p=${q.p.id}`}
+              aria-label={`Open ${q.p.name}’s work item`}
+              aria-describedby={active && active.q.p.id === q.p.id ? tipId : `${tipId}-${q.p.id}`}
+              onMouseEnter={event => setHover({ q, link: event.currentTarget })}
+              onFocus={event => { setHover(null); setFocus({ q, link: event.currentTarget }); }}
+              onBlur={() => setFocus(null)}>
+              <desc id={`${tipId}-${q.p.id}`}>{timelineTiming(q)} {q.p.analysis.action.title}</desc>
+              <rect x={hit.x0} y={hit.y0} width={hit.x1 - hit.x0} height={hit.y1 - hit.y0} className="hit" />
+              <circle cx={cx} cy={cy} r={narrow ? 6 : 7} />
+            </a>
+          ) : (
+            <circle key={q.p.id} className={`a-dot still ${ln.kind}`} cx={cx} cy={cy} r={narrow ? 6 : 7} />
+          )))}
+        </svg>
+        {active && <TimelineTip id={tipId} mark={active} />}
       </div>
-      <p className="a-note">Today includes urgent calls and existing gaps. Later dates mark the next fill affected. {unplotted} {unplotted === 1 ? 'patient has' : 'patients have'} no follow-up plotted. The work list also includes routine check-ins and procedure reminders. {fine && 'Select a dot to open the patient.'}</p>
+      <p className="a-note">Today ({dateLabel(0)}) includes urgent calls and existing gaps. Later dates show the fill at risk. A call or fax may be due earlier. {unplotted} {unplotted === 1 ? 'patient has' : 'patients have'} no follow-up plotted. The work list also includes routine check-ins and procedure reminders. {fine && 'Select a dot to open the patient.'}</p>
       {!fine && <details className="a-followups">
         <summary>View {pts.length} dated follow-ups</summary>
-        <ul>{pts.map(({ p, b }) => (
-          <li key={p.id}><a href={`#/desk?p=${p.id}`}>
-            <strong>{p.name} · {dateLabel(b.day)}</strong>{p.analysis.action.title}
+        <ul>{pts.map(q => (
+          <li key={q.p.id}><a href={`#/desk?p=${q.p.id}`}>
+            <strong>{q.p.name}</strong>{timelineTiming(q)} {q.p.analysis.action.title}
           </a></li>
         ))}</ul>
       </details>}
