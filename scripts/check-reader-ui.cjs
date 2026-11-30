@@ -1,0 +1,102 @@
+// Run against a served build: node scripts/check-reader-ui.cjs <base URL> [Playwright module path]
+const assert = require('node:assert/strict')
+const { chromium } = require(process.argv[3] || 'playwright')
+const base = process.argv[2]
+if (!base) throw new Error('Pass the base URL of the build to check')
+
+async function checkMasthead(page, width) {
+  await page.setViewportSize({ width, height: 390 })
+  const brand = page.locator('.a-title')
+  for (const route of ['why', 'desk', 'plans', 'pilot']) {
+    await page.goto(base + '/#/' + route)
+    await brand.waitFor()
+    await page.evaluate(() => document.fonts.ready)
+    const mast = page.locator('.a-mast-in')
+    assert.equal(await mast.locator(':scope > *').count(), 2, 'Masthead contains only the brand and navigation')
+    assert.doesNotMatch(await mast.innerText(), /store\s*#?\s*\d+|synthetic patients|\b20\d\d\b/i)
+    const bounds = await mast.locator('a').evaluateAll(elements =>
+      elements.map(el => {
+        const range = document.createRange()
+        range.selectNodeContents(el)
+        const rect = range.getBoundingClientRect()
+        return { text: el.textContent, left: rect.left, right: rect.right }
+      }))
+    assert.equal(bounds.length, 5)
+    for (const { text, left, right } of bounds)
+      assert.ok(left >= -1 && right <= width + 1, `${width}px ${route}: "${text}" at ${left}..${right}`)
+  }
+}
+
+async function checkFax(page) {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto(base + '/#/desk?p=G-301')
+  const detail = page.getByRole('dialog')
+  await detail.waitFor()
+  for (const media of ['screen', 'print']) {
+    await page.emulateMedia({ media })
+    assert.match(await detail.innerText(), /synthetic patient/i)
+    assert.doesNotMatch(await page.locator('body').innerText(), /\bstore\s*#?\s*\d+\b/i)
+    assert.equal(await detail.locator('.a-fax dt:text-is("From") + dd').innerText(), 'Pharmacist, example pharmacy')
+    assert.match(await detail.locator('.a-ask').innerText(), /in 2 days/)
+  }
+  await page.emulateMedia({ media: 'screen' })
+}
+
+async function checkTimeline(page) {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto(base + '/#/why')
+  const plot = page.locator('.a-strip')
+  await plot.scrollIntoViewIfNeeded()
+  const links = plot.getByRole('link')
+  assert.equal(await links.count(), 22, 'Every plotted patient has a keyboard-operable link')
+  const tip = page.getByRole('tooltip')
+  const dates = []
+  for (const link of await links.all()) {
+    await link.locator('circle').hover()
+    await tip.waitFor()
+    await page.waitForFunction(() => {
+      const tip = document.querySelector('[role="tooltip"]')
+      return tip && tip.textContent.includes(document.querySelector('.a-strip a:hover')?.getAttribute('aria-label').split(',')[0] || '!')
+    })
+    const rects = await tip.evaluate(el => {
+      const r = el.getBoundingClientRect()
+      const text = document.createRange()
+      text.selectNodeContents(el)
+      const t = text.getBoundingClientRect()
+      return { text: el.textContent, left: t.left-r.left, right: r.right-t.right, top: r.top, bottom: r.bottom, mast: document.querySelector('.a-mast').getBoundingClientRect().bottom, height: innerHeight }
+    })
+    assert.ok(rects.left >= -1 && rects.right >= -1 && rects.top >= rects.mast-1 && rects.bottom <= rects.height+1, JSON.stringify(rects))
+    dates.push(rects.text)
+  }
+  assert.equal(new Set(dates).size, 22)
+  await page.keyboard.press('Escape')
+  await tip.waitFor({ state: 'hidden' })
+  await page.mouse.move(1,1)
+  await links.first().focus()
+  await tip.waitFor()
+  assert.equal(await links.first().getAttribute('aria-describedby'), await tip.getAttribute('id'))
+  await page.keyboard.press('Tab')
+  assert.ok(await links.nth(1).evaluate(el => el === document.activeElement))
+  await page.keyboard.press('Escape')
+  await tip.waitFor({ state: 'hidden' })
+  await page.keyboard.press('Enter')
+  await page.waitForURL(/#\/desk\?p=/)
+}
+
+;(async () => {
+  const browser = await chromium.launch()
+  const failures = []
+  try {
+    const page = await browser.newPage({ reducedMotion: 'reduce' })
+    page.setDefaultTimeout(5000)
+    for (const [name, run] of [
+      ...[320,390,430,760,761,768,844,1024,1440].map(w => [`Masthead at ${w}px`, () => checkMasthead(page,w)]),
+      ['Synthetic fax in screen and print', () => checkFax(page)],
+      ['Timeline hover and keyboard', () => checkTimeline(page)],
+    ]) {
+      try { await run(); console.log('PASS', name) }
+      catch (error) { failures.push(name); console.error('FAIL', name, error.message) }
+    }
+  } finally { await browser.close() }
+  assert.deepEqual(failures, [])
+})().catch(error => { console.error(error.message); process.exitCode = 1 })

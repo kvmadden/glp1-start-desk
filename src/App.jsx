@@ -3,7 +3,7 @@ import Today from './ui/Today.jsx';
 import Insight from './ui/Insight.jsx';
 import Plans from './ui/Plans.jsx';
 import Pilot from './ui/Pilot.jsx';
-import { setToday, dateLabel } from './ui/format.js';
+import { setToday } from './ui/format.js';
 import { TABS } from './ui/deskState.js';
 import data from './data/desk.json';
 
@@ -15,7 +15,7 @@ const readRoute = () => {
   return { tab, patient: new URLSearchParams(q || '').get('p') };
 };
 
-function Masthead({ tab, store }) {
+function Masthead({ tab }) {
   return (
     <header className="a-mast">
       <div className="a-mast-in">
@@ -23,7 +23,6 @@ function Masthead({ tab, store }) {
         <nav className="a-nav" aria-label="Sections">
           {TABS.map((t) => <a key={t.key} href={`#/${t.key}`} className={tab === t.key ? 'on' : ''} aria-current={tab === t.key ? 'page' : undefined}>{t.label}</a>)}
         </nav>
-        <span className="a-dateline">{store.name}, synthetic patients, {dateLabel(0)}, 2026</span>
       </div>
     </header>
   );
@@ -39,7 +38,7 @@ export default function App() {
   const go = (t, p) => { window.location.hash = `/${t}${p ? `?p=${p}` : ''}`; };
   return (
     <div className="app">
-      <Masthead tab={tab} store={data.store} />
+      <Masthead tab={tab} />
       <main key={tab}>
         {tab === 'why' && <Insight data={data} go={go} />}
         {tab === 'desk' && <Today data={data} initial={patient} />}

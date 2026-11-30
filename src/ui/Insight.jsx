@@ -1,8 +1,8 @@
 // The opening story: why people stop, when each break hits, and who sees it first.
-import React, { useState } from 'react';
+import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { REASONS, REASONS_SOURCE, SEES, SEES_NOTE, WHO } from './content.js';
 import { useNarrow, useFinePointer } from './bits.jsx';
-import { dateLabel, firstName } from './format.js';
+import { dateLabel } from './format.js';
 import { breakPoints, BREAK_LANES } from './deskState.js';
 
 // Chart 1: why people stop, annotated in place.
@@ -89,13 +89,60 @@ function layoutDots(pts, x, yOf, laneH, narrow) {
   return out;
 }
 
+function TimelineTip({ id, mark }) {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    const tip = ref.current;
+    const plot = tip.parentElement;
+    const circle = mark.link.querySelector('circle');
+    const mast = document.querySelector('.a-mast');
+    const position = () => {
+      const dot = circle.getBoundingClientRect();
+      const bounds = plot.getBoundingClientRect();
+      const box = tip.getBoundingClientRect();
+      const ceiling = Math.max(0, mast.getBoundingClientRect().bottom);
+      const bottom = document.documentElement.clientHeight;
+      const above = dot.top - box.height - 8;
+      const top = above >= ceiling ? above : dot.bottom + 8;
+      const left = Math.max(bounds.left, Math.min(dot.left + dot.width / 2 - box.width / 2, bounds.right - box.width));
+      tip.style.left = `${left - bounds.left}px`;
+      tip.style.top = `${top - bounds.top}px`;
+      tip.style.visibility = dot.bottom <= ceiling || dot.top >= bottom || top + box.height > bottom ? 'hidden' : 'visible';
+    };
+    position();
+    const sizes = new ResizeObserver(position);
+    for (const element of [plot, tip, mast]) sizes.observe(element);
+    window.addEventListener('scroll', position, { passive: true });
+    return () => {
+      sizes.disconnect();
+      window.removeEventListener('scroll', position);
+    };
+  }, [mark]);
+  return (
+    <div id={id} className="a-tip" ref={ref} role="tooltip">
+      <strong>{mark.q.p.name} · {dateLabel(mark.q.b.day)}</strong>
+      {mark.q.p.analysis.action.title}
+    </div>
+  );
+}
+
 // Chart 2: each patient's next break by the day it hits.
 function BreakStrip({ data, go }) {
   const narrow = useNarrow();
-  // Dots open a patient only with a mouse. On touch screens they sit too close for a 44px tap
-  // target each, so the chart is read-only there and every patient is one tap away in the work list.
+  // In a dense touch layout, use full-size dated links beside the static plot.
   const fine = useFinePointer() && !narrow;
   const [hover, setHover] = useState(null);
+  const [focus, setFocus] = useState(null);
+  const active = fine && (hover || focus);
+  const tipId = useId();
+  useEffect(() => {
+    if (!active) return;
+    const dismiss = event => {
+      if (event.key === 'Escape') { setHover(null); setFocus(null); }
+    };
+    document.addEventListener('keydown', dismiss);
+    return () => document.removeEventListener('keydown', dismiss);
+  }, [active]);
   const pts = breakPoints(data);
   const total = data.order.length;
   const unplotted = total - pts.length;
@@ -113,7 +160,8 @@ function BreakStrip({ data, go }) {
   return (
     <figure className="a-fig wide">
       <figcaption className="a-figtitle">{pts.length} of {total} synthetic patients have a follow-up on this timeline</figcaption>
-      <svg viewBox={`0 0 ${W} ${H}`} className="a-strip" role="img" aria-label={`Follow-ups over the next ${horizon} days`}>
+      <div className="a-plot" onMouseLeave={() => setHover(null)}>
+      <svg viewBox={`0 0 ${W} ${H}`} className="a-strip" role={fine ? 'group' : 'img'} aria-label={`Follow-ups over the next ${horizon} days`}>
         {weekTicks.map((d) => (
           <g key={d}>
             <line x1={x(d)} x2={x(d)} y1={T - 6} y2={H} className="a-grid" />
@@ -131,21 +179,30 @@ function BreakStrip({ data, go }) {
           );
         })}
         {placed.map(({ q, ln, cx, cy, hit }) => (fine ? (
-          <g key={q.p.id} className={`a-dot ${ln.kind}`} onMouseEnter={() => setHover({ q, cx, cy })} onMouseLeave={() => setHover(null)} onClick={() => go('desk', q.p.id)}>
+          <a key={q.p.id} className={`a-dot ${ln.kind}`} href={`#/desk?p=${q.p.id}`}
+            aria-label={`${q.p.name}, ${dateLabel(q.b.day)}, open patient`}
+            aria-describedby={active && active.q.p.id === q.p.id ? tipId : undefined}
+            onMouseEnter={event => setHover({ q, link: event.currentTarget })}
+            onFocus={event => { setHover(null); setFocus({ q, link: event.currentTarget }); }}
+            onBlur={() => setFocus(null)}>
             <rect x={hit.x0} y={hit.y0} width={hit.x1 - hit.x0} height={hit.y1 - hit.y0} className="hit" />
             <circle cx={cx} cy={cy} r={narrow ? 6 : 7} />
-          </g>
+          </a>
         ) : (
           <circle key={q.p.id} className={`a-dot still ${ln.kind}`} cx={cx} cy={cy} r={narrow ? 6 : 7} />
         )))}
-        {hover && fine && (
-          <g className="a-tip" transform={`translate(${Math.min(hover.cx + 14, W - 300)}, ${hover.cy - 42})`}>
-            <rect width="286" height="30" />
-            <text x="12" y="20">{firstName(hover.q.p.name)}: {hover.q.p.analysis.action.title.toLowerCase()}</text>
-          </g>
-        )}
       </svg>
-      <p className="a-note">Today includes urgent calls and existing gaps. Later dates mark the next fill affected. {unplotted} {unplotted === 1 ? 'patient has' : 'patients have'} no follow-up plotted. The work list also includes routine check-ins and procedure reminders. {fine && 'Click a dot to open the patient.'}</p>
+      {active && <TimelineTip id={tipId} mark={active} />}
+      </div>
+      <p className="a-note">Today includes urgent calls and existing gaps. Later dates mark the next fill affected. {unplotted} {unplotted === 1 ? 'patient has' : 'patients have'} no follow-up plotted. The work list also includes routine check-ins and procedure reminders. {fine && 'Select a dot to open the patient.'}</p>
+      {!fine && <details className="a-followups">
+        <summary>View {pts.length} dated follow-ups</summary>
+        <ul>{pts.map(({ p, b }) => (
+          <li key={p.id}><a href={`#/desk?p=${p.id}`}>
+            <strong>{p.name} · {dateLabel(b.day)}</strong>{p.analysis.action.title}
+          </a></li>
+        ))}</ul>
+      </details>}
       {!fine && <button className="a-link a-open" onClick={() => go('desk')}>Open the work list →</button>}
     </figure>
   );

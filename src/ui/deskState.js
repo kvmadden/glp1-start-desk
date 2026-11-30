@@ -69,7 +69,7 @@ export function detailOf(p, data, done) {
   const faxRefs = `Days covered since the first fill: ${a.coverage.covered} of ${a.coverage.elapsed}.${a.coverage.gapDays > 0 ? ` Recorded fills leave a ${a.coverage.gapDays}-day gap.` : ''} Last side-effect check: ${a.lastReport ? `${dateLabel(a.lastReport.day)}, ${plain(a.lastReport).length ? plain(a.lastReport).map((e) => `${EFFECT_LABEL[e.key].toLowerCase()} (${e.level})`).join(', ') : 'none reported'}` : 'none yet'}.`;
   const fax = a.action.kind === 'fax' ? {
     to: `${p.prescriber.name}, ${p.prescriber.practice}`,
-    from: `Pharmacist, ${data.store.name} (synthetic)`,
+    from: 'Pharmacist, example pharmacy',
     re: `${p.name}, ${p.age}. ${prod.brand} ${a.current} mg weekly, week ${a.week}`,
     ask: a.action.ask,
     reply: a.action.reply || ['Agree, prescription sent', 'Keep current dose', 'Call me'],
