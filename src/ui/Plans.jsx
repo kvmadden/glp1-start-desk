@@ -148,15 +148,17 @@ export default function Plans() {
     <div className="page plans">
       <section className="planlead">
         <p className="eyebrow">For employers</p>
-        <h1>First check whether pharmacist GLP-1 support <span className="hl">earns a test</span>.</h1>
-        <p className="lede">Reserve 120 hours within the existing budget, about {money0(REPLAY.budget)}, to replay claims, time the work and secure employer terms. The head of Pharmacy Evolution would own the decision with Finance. The figures below combine public cost data with hypothetical service fees, volumes and effects. The service has no measured outcomes.</p>
+        <h1>Would 12 weeks of <span className="hl">pharmacist follow-up</span> earn renewal?</h1>
+        <p className="lede">A self-insured employer that already covers GLP-1s for weight could pay pharmacies to follow up with members starting treatment. The <a href="#/desk">fictional work list</a> shows one such call to a prescriber for a missing prescription before a refill is due.</p>
+        <p>The <a href="#/pilot">proposed pilot</a> would compare follow-up with usual care across all eligible starts. To renew, the share on a maintenance dose at week 24 with no supply gap over 30 days must be at least {LIFT.pilotTarget} percentage points higher with follow-up. Signed terms must fit the employer’s spend cap, and safety and pharmacy finances must pass review.</p>
         <div className="calcout">
           <div><span className="big mono">{money0(TARGET)}</span><span className="sub">proposed price per paid month, with three months per enrollee</span></div>
           <div><span className="big mono">{money0(PLAN_AT_TARGET.cashToDecision)}</span><span className="sub">separate net test commitment if step 1 passes, about {money0(COHORT.grossCost)} gross before fees</span></div>
-          <div><span className="big mono">6 points</span><span className="sub">proposed week-24 continuation bar. Terms, spend, safety and cash must also pass</span></div>
+          <div><span className="big mono">{REPLAY.hours} hours</span><span className="sub">within the existing budget for the baseline review, about {money0(REPLAY.budget)}</span></div>
         </div>
-        <h2>A service for employers that already cover the drug</h2>
-        <p>Self-insured employers, through their PBM if useful. More starts reaching maintenance may mean more drug spend. The buyer must accept the service under its coverage rules and agree to a spend cap. Lower medical costs are not assumed.</p>
+        <h2>Before funding the test</h2>
+        <p>The head of Pharmacy Evolution and Finance would review prior claims, time the work and agree on terms with a self-insured employer or its PBM. The fees, volumes and effects are planning assumptions. The service has no measured outcomes.</p>
+        <p>More starts reaching maintenance may mean more drug spend. Test the proposed fee against the employer’s coverage rules and spend cap. Lower medical costs are not assumed.</p>
         <div className="offset">
           <p className="sub">Estimated difference in annual total cost growth from baseline, GLP-1 starters versus matched controls (2025 dollars per member)</p>
           <ol>

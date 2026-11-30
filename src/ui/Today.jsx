@@ -87,7 +87,7 @@ function Detail({ p, data, desk }) {
   );
 }
 
-function RetailChart({ desk }) {
+function RetailChart({ desk, narrow }) {
   const { view, barrier, setBarrier } = desk;
   const selected = BARRIERS.find((issue) => issue.key === barrier);
   const common = BARRIERS.reduce((best, issue) => view.barriers[issue.key] > view.barriers[best.key] ? issue : best);
@@ -98,7 +98,7 @@ function RetailChart({ desk }) {
     <section className="a-retail" aria-labelledby="retail-title">
       <div className="a-retailintro">
         <h2 id="retail-title">What could block the next fill?</h2>
-        <p>Patients with each barrier in the synthetic work list{timing ? <> under <strong>{timing}</strong></> : ''}. A patient can have several barriers. Select a bar to see their next actions.</p>
+        <p>{!narrow && <>Patients with each barrier in the synthetic work list{timing && <> under <strong>{timing}</strong></>}. A patient can have several barriers. </>}Select a bar to see the matching patients.</p>
       </div>
       <div>
         <div className="a-retailbars" role="group" aria-label="Filter patients by retail barrier">
@@ -128,6 +128,8 @@ function RetailChart({ desk }) {
 export default function Today({ data, initial }) {
   const desk = useDesk(data, initial);
   const total = desk.all.length;
+  const narrow = useNarrow();
+  const priorityNote = 'Handle safety holds first, then work by deadline on issues that could interrupt the next fill.';
   const lastRow = useRef(null);
   const detailAnchor = useRef(null);
   const openPatient = (button, id) => {
@@ -147,9 +149,10 @@ export default function Today({ data, initial }) {
       <header className="a-deskhead">
         <div>
           <h1>{headline(desk.left)}</h1>
-          <p className="a-stand">A pharmacist’s work list for {total} synthetic patients in their first 12 weeks on a GLP-1. Handle safety holds first, then work by deadline on issues that could interrupt the next fill.</p>
+          <p className="a-stand">A pharmacist’s work list for {total} synthetic patients in their first 12 weeks on a GLP-1.{!narrow && ' ' + priorityNote}</p>
           <details className="a-method">
             <summary>Where do these numbers come from?</summary>
+            {narrow && <p>{priorityNote}</p>}
             <p>Each fictional case illustrates a different decision. Counts reflect the cases shown. A patient can have several barriers, and their frequency here says nothing about how common they are in a pharmacy.</p>
             <p>Fill dates, copays, insurance approvals and stock are invented for the exercise. The desk estimates supply from fills. A patient can confirm doses taken. The three-day fax lead is a proposed buffer for a prescriber reply. Each clinical rule links to its prescribing information in the work item.</p>
             <a href="#/pilot">See how the proposed pilot would compare fills with usual care.</a>
@@ -167,7 +170,7 @@ export default function Today({ data, initial }) {
           </div>
         </fieldset>
       </header>
-      <RetailChart desk={desk} />
+      <RetailChart desk={desk} narrow={narrow} />
       <div ref={detailAnchor} className="a-split">
         {!desk.p && <div className="a-retail-empty"><h3>No patients match both filters</h3><button className="a-btn" onClick={() => desk.filter === 'all' ? desk.setBarrier('all') : desk.setFilter('all')}>{desk.filter === 'all' ? 'Clear barrier filter' : 'Show all action times'}</button></div>}
         <div className="a-list">
