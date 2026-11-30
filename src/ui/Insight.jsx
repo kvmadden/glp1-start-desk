@@ -62,7 +62,7 @@ function layoutDots(pts, x, yOf, laneH, narrow) {
     const bottom = narrow ? yOf(i) + 38 : yOf(i) + laneH / 2;
     const here = pts.filter((q) => q.b.key === ln.key).sort((m, n) => m.b.day - n.b.day);
     const dots = here.map((q) => {
-      const d = Math.min(q.b.day, 14);
+      const d = q.b.day;
       const k = (seen[d] = (seen[d] || 0) + 1) - 1;
       const cx = x(d) + Math.floor(k / rows.length) * step;
       const cy = yOf(i) + rows[k % rows.length] * step;
@@ -97,23 +97,27 @@ function BreakStrip({ data, go }) {
   const fine = useFinePointer() && !narrow;
   const [hover, setHover] = useState(null);
   const pts = breakPoints(data);
+  const total = data.order.length;
+  const unplotted = total - pts.length;
+  const horizon = Math.max(14, ...pts.map(({ b }) => Math.ceil(b.day / 7) * 7));
+  const weekTicks = Array.from({ length: horizon / 7 + 1 }, (_, week) => week * 7);
   const W = narrow ? 358 : 1180;
   const laneH = narrow ? 66 : 52;
   const L = narrow ? 0 : 320;
   const R = narrow ? 24 : 48;
   const T = 30;
   const H = T + BREAK_LANES.length * laneH + 8;
-  const x = (d) => L + 12 + (Math.min(d, 14) / 14) * (W - L - R - 24);
+  const x = (d) => L + 12 + (d / horizon) * (W - L - R - 24);
   const yOf = (i) => T + i * laneH + laneH / 2 + (narrow ? 10 : 0);
   const placed = layoutDots(pts, x, yOf, laneH, narrow);
   return (
     <figure className="a-fig wide">
-      <figcaption className="a-figtitle">The next break for each of 32 synthetic patients, by the day it hits</figcaption>
-      <svg viewBox={`0 0 ${W} ${H}`} className="a-strip" role="img" aria-label="Each patient's next break over the next 14 days">
-        {[0, 7, 14].map((d) => (
+      <figcaption className="a-figtitle">{pts.length} of {total} synthetic patients have a dated break</figcaption>
+      <svg viewBox={`0 0 ${W} ${H}`} className="a-strip" role="img" aria-label={`Dated breaks over the next ${horizon} days`}>
+        {weekTicks.map((d) => (
           <g key={d}>
             <line x1={x(d)} x2={x(d)} y1={T - 6} y2={H} className="a-grid" />
-            <text x={x(d)} y={T - 14} className="a-tick" textAnchor={d === 14 ? 'end' : d === 0 ? 'start' : 'middle'}>{d === 0 ? 'Today' : dateLabel(d)}</text>
+            <text x={x(d)} y={T - 14} className="a-tick" textAnchor={d === horizon ? 'end' : d === 0 ? 'start' : 'middle'}>{d === 0 ? 'Today' : dateLabel(d)}</text>
           </g>
         ))}
         {BREAK_LANES.map((ln, i) => {
@@ -141,7 +145,7 @@ function BreakStrip({ data, go }) {
           </g>
         )}
       </svg>
-      <p className="a-note">Each dot is read from the prescription file, the approval, the card, the shelf or the last check-in. {fine ? 'Click a dot to open the patient.' : 'Every patient is in the work list.'}</p>
+      <p className="a-note">Each dot marks one patient’s next flagged issue. {unplotted} {unplotted === 1 ? 'patient has' : 'patients have'} no break shown. The work list also includes routine check-ins and procedure reminders. {fine && 'Click a dot to open the patient.'}</p>
       {!fine && <button className="a-link a-open" onClick={() => go('desk')}>Open the work list →</button>}
     </figure>
   );
@@ -193,7 +197,7 @@ export default function Insight({ data, go }) {
       </section>
       <section className="a-chapter">
         <p className="a-num">2</p>
-        <h2>Each of those breaks has a date the pharmacy can see coming.</h2>
+        <h2>When could a flagged issue interrupt the next fill?</h2>
         <p className="a-stand narrow">Every step up is a new strength, a new prescription, often a new approval. The supply runs out on a known day.</p>
         <BreakStrip data={data} go={go} />
       </section>
