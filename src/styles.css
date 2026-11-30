@@ -577,3 +577,8 @@ html, body { background: #ffffff; }
   .a-retailcaption { padding-left: 0; }
   .a-split { scroll-margin-top: 128px; }
 }
+
+.a-handoff { margin-top: 16px; }
+.a-handoff > p { margin: 12px 0 16px; }
+.a-handoff .a-method { margin-top: 16px; }
+.a-handoff .a-method dl { margin-top: 12px; }

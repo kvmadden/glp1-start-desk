@@ -55,15 +55,34 @@ async function checkDanaOpening(page, width, height) {
   const pilot = encounter.getByRole('link', { name: /compare it with usual care/ })
   assert.equal(await pilot.getAttribute('href'), '#/pilot')
   const mark = encounter.getByRole('button', { name: 'Mark fax as sent' })
+  await page.evaluate(() => document.fonts.ready)
   const bounds = await mark.boundingBox()
-  assert.ok(bounds.y >= 0 && bounds.y + bounds.height <= height, 'Mark fax as sent is visible at entry')
+  assert.ok(bounds.y >= 0 && bounds.y + bounds.height <= height, `Mark fax as sent is visible at entry: ${JSON.stringify(bounds)}`)
+  const question = await encounter.locator('.a-ask').innerText()
   await mark.click()
   assert.equal(await encounter.getByRole('heading', { level: 1 }).innerText(), 'Check the prescriber’s reply for Dana')
-  assert.match(await encounter.getByRole('status').innerText(), /prescriber’s reply, then the dispensing record/)
+  const receipt = encounter.getByRole('region', { name: 'Fax handoff' })
+  assert.match(await receipt.getByRole('status').innerText(), /next-shift pharmacist checks for a reply by Nov 25, before the estimated Nov 26 runout/)
+  assert.match(await receipt.innerText(), /Nov 24, 2026 · Pharmacist RPh-07/)
+  assert.equal(await receipt.locator('dt:text-is("Question sent") + dd').innerText(), question)
+  assert.match(await receipt.innerText(), /Chris Malloy, PA, Oak Hollow Clinic/)
+  assert.match(await receipt.innerText(), /No counseling or patient response recorded/)
+  const enteredAt = await receipt.locator('time').getAttribute('datetime')
+  assert.ok(Math.abs(Date.now() - Date.parse(enteredAt)) < 60_000)
+  await encounter.getByRole('link', { name: 'See how the pilot compares outcomes with usual care.' }).click()
+  await page.getByRole('heading', { name: 'What the employer would receive' }).waitFor()
+  await page.goBack()
+  await page.reload()
+  await receipt.waitFor()
+  assert.equal(await receipt.locator('time').getAttribute('datetime'), enteredAt)
+  assert.equal(await mark.count(), 0, 'Reopening does not offer to send a second fax')
+  assert.equal(await receipt.count(), 1)
   await encounter.getByRole('link', { name: 'Open the full work list' }).click()
   await page.waitForURL(/#\/desk$/)
   assert.equal(await page.getByRole('button', { name: /Dana Archer/ }).locator('.a-due').innerText(), 'fax sent')
-  assert.ok(await page.locator('.a-row').count() > 1)
+  assert.equal(await page.locator('.a-row').count(), 32)
+  await page.getByRole('button', { name: /Dana Archer/ }).click()
+  assert.equal(await page.locator('.a-handoff time').getAttribute('datetime'), enteredAt)
 }
 
 async function checkFax(page) {
@@ -84,8 +103,10 @@ async function checkFax(page) {
   assert.match(await detail.locator('.a-stand').innerText(), /no prescription on file for 0\.5\s*mg/i)
   const supply = await detail.locator('.a-two .a-block').last().innerText()
   await detail.getByRole('button', { name: 'Mark fax as sent' }).click()
-  assert.match(await detail.locator('.a-act').innerText(), /Fax sent at/)
-  assert.match(await detail.locator('.a-act').innerText(), /dispensing record/)
+  assert.match(await detail.locator('.a-handoff').innerText(), /Prescriber fax logged/)
+  await detail.locator('.a-handoff summary').click()
+  assert.match(await detail.locator('.a-handoff').innerText(), /last dispensing record shows Oct 29, 0.25 mg for 28 days/)
+  assert.match(await detail.locator('.a-handoff').innerText(), /authorization includes 0.5 mg/)
   assert.equal(await detail.locator('.a-two .a-block').last().innerText(), supply)
   await detail.getByRole('button', { name: /Back to work list/ }).click()
   assert.equal(await page.locator('.a-row.on .a-due').innerText(), 'fax sent')
@@ -139,6 +160,7 @@ async function checkChartNotes(page) {
 async function checkTimeline(page) {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto(base + '/#/why')
+  await page.evaluate(() => document.fonts.ready)
   const plot = page.locator('.a-strip')
   await plot.scrollIntoViewIfNeeded()
   const links = plot.getByRole('link')
@@ -177,17 +199,18 @@ async function checkTimeline(page) {
   const browser = await chromium.launch()
   const failures = []
   try {
-    const page = await browser.newPage({ reducedMotion: 'reduce' })
-    page.setDefaultTimeout(5000)
     for (const [name, run] of [
-      ...[320,390,430,760,761,768,844,1024,1440].map(w => [`Masthead at ${w}px`, () => checkMasthead(page,w)]),
-      ...[[1440,900],[430,932],[390,844]].map(([w,h]) => [`One-click Dana encounter at ${w}px`, () => checkDanaOpening(page,w,h)]),
-      ['Synthetic fax in screen and print', () => checkFax(page)],
-      ['Timeline hover and keyboard', () => checkTimeline(page)],
-      ['Narrow chart notes and dated work items', () => checkChartNotes(page)],
+      ...[320,390,430,760,761,768,844,1024,1440].map(w => [`Masthead at ${w}px`, page => checkMasthead(page,w)]),
+      ...[[1440,900],[430,932],[390,844]].map(([w,h]) => [`One-click Dana encounter at ${w}px`, page => checkDanaOpening(page,w,h)]),
+      ['Synthetic fax in screen and print', checkFax],
+      ['Timeline hover and keyboard', checkTimeline],
+      ['Narrow chart notes and dated work items', checkChartNotes],
     ]) {
-      try { await run(); console.log('PASS', name) }
+      const page = await browser.newPage({ reducedMotion: 'reduce' })
+      page.setDefaultTimeout(5000)
+      try { await run(page); console.log('PASS', name) }
       catch (error) { failures.push(name); console.error('FAIL', name, error.message) }
+      finally { await page.close() }
     }
   } finally { await browser.close() }
   assert.deepEqual(failures, [])

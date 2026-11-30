@@ -19,9 +19,13 @@ const CARDS = [
     'Analyze all eligible starts by their first-fill store assignment, including refusals, store switches and prescriber stops. Only enrolled members are billed',
   ] },
   { title: 'Week-24 outcome', lines: [
-    'Qualifying maintenance at week 24 after the first fill, with no supply gap over 30 days, from employer or PBM pharmacy claims',
+    'Use settled, non-reversed employer or PBM claims. Fill dates and days supplied identify supply gaps over 30 days. Separately check for a qualifying maintenance dose at week 24. Success requires both maintenance and continuity',
     'Prespecify indication, drug and formulation rules using FDA labeling. This is an employer persistence outcome, not a Medicare Star Ratings measure',
     'Wait for complete claims in month 16 or redate the waves. No rollout before the decision',
+  ] },
+  { title: 'What the employer would receive', lines: [
+    'Pharmacy staff keep the individual encounter log. Each dated entry identifies the case, staff member, contact method and work delivered. Count a recorded fax once as prescriber outreach',
+    'The employer would receive aggregate outreach counts, spending and week-24 results for all eligible starts versus usual care. Pharmacies document counseling separately and bill by enrolled member-month',
   ] },
   { title: 'Decision at month 16', lines: [
     'Continue only with at least six points of observed lift, including under adverse missingness, and signed terms that fit the employer spend cap',
