@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { analyze, coverage, todayList, mustToday, FAX_LEAD_DAYS } from '../src/engine/desk.js';
+import { analyze, coverage, todayList, mustToday, deskPriority, FAX_LEAD_DAYS } from '../src/engine/desk.js';
 import { buildPatients } from '../src/engine/patients.js';
 
 const base = (o) => ({ id: 'T-1', name: 'Test Patient', age: 50, product: 'wegovy', uses: ['weight'], coverage: 'commercial', target: 2.4, startDay: -26, fills: [{ day: -26, strength: 0.25, ds: 28 }], rx: [{ strength: 0.5, fillsLeft: 1 }], pa: null, card: null, stock: {}, meds: [], reports: [], ...o });
@@ -134,6 +134,43 @@ describe('the demo patients', () => {
     expect(must.length).toBeGreaterThan(0);
     expect(must.length).toBeLessThan(list.length);
     expect(list.slice(0, must.length).every((a) => mustToday(a, 0))).toBe(true);
+  });
+});
+
+describe('work list deadlines', () => {
+  const entry = (id, kind, by) => ({ id, action: { kind, by } });
+
+  it('puts urgent holds first, then sorts by deadline, kind and ID', () => {
+    const entries = [
+      entry('undated', 'none', null), entry('fax-b', 'fax', 12),
+      entry('tomorrow', 'call', 11), entry('hold', 'hold', 10),
+      entry('overdue', 'call', 9), entry('fax-a', 'fax', 12),
+      entry('call', 'call', 12), entry('today', 'fax', 10),
+    ];
+    expect(todayList(entries, 10).map(a => a.id)).toEqual([
+      'hold', 'overdue', 'today', 'tomorrow', 'fax-a', 'fax-b', 'call', 'undated',
+    ]);
+  });
+
+  it('includes Saturday in this week and starts a new week on Sunday', () => {
+    // Tuesday is day 10, so Saturday is day 14.
+    const priority = (by, today, weekday) => deskPriority(entry('test', 'call', by), today, weekday);
+    expect([-1, 0, 1, 4, 5].map(offset => priority(10 + offset, 10, 2)))
+      .toEqual(['now', 'now', 'soon', 'soon', 'later']);
+    expect(priority(15, 14, 6)).toBe('later');
+    expect(priority(21, 15, 0)).toBe('soon');
+    expect(priority(22, 15, 0)).toBe('later');
+    expect(deskPriority(entry('undated', 'none', null), 10, 2)).toBe('track');
+  });
+
+  it('keeps the Dec 12 fax visible after the Nov 25 calls in the Nov 24 demo', () => {
+    const list = todayList(buildPatients(7).map(p => analyze(p, 0)), 0);
+    const week = list.filter(a => deskPriority(a, 0, 2) === 'soon');
+    const later = list.filter(a => deskPriority(a, 0, 2) === 'later');
+    expect(week.map(a => a.action.by)).toEqual([1, 1, 1, 2, 2, 2, 3, 3, 3, 3, 4]);
+    expect(later).toHaveLength(1);
+    expect(later[0]).toMatchObject({ id: 'G-306', action: { kind: 'fax', by: 18 } });
+    expect(list.indexOf(week.at(-1))).toBeLessThan(list.indexOf(later[0]));
   });
 });
 

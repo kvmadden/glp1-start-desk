@@ -29,6 +29,7 @@ export const KIND = {
 };
 export const PRIORITY = [
   { key: 'now', label: 'Cannot wait', hint: 'Today, or it stops working' },
-  { key: 'soon', label: 'This week', hint: 'Each has a last day' },
+  { key: 'soon', label: 'This week', hint: 'Through Saturday' },
+  { key: 'later', label: 'Later', hint: 'After this week' },
   { key: 'track', label: 'On track', hint: 'Nothing to do yet' },
 ];

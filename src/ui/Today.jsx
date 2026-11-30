@@ -75,7 +75,7 @@ export default function Today({ data, initial }) {
         </div>
         <div className="a-filter" role="radiogroup" aria-label="Show">
           {[{ key: 'all', label: 'All', n: total }, ...PRIORITY.map((g) => ({ key: g.key, label: g.label, n: desk.counts[g.key] }))].map((f) => (
-            <button key={f.key} role="radio" aria-checked={desk.filter === f.key} className={desk.filter === f.key ? 'on' : ''} onClick={() => desk.setFilter(f.key)}>
+            <button key={f.key} role="radio" aria-checked={desk.filter === f.key} disabled={f.n === 0} className={desk.filter === f.key ? 'on' : ''} onClick={() => desk.setFilter(f.key)}>
               {f.key !== 'all' && <i className={`a-sq ${f.key}`} />}{f.label} <span>{f.n}</span>
             </button>
           ))}
