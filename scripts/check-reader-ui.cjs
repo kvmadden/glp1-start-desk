@@ -79,8 +79,12 @@ async function checkChartNotes(page) {
   assert.match(await page.locator('.a-visibility figcaption p').innerText(), /Visibility was not measured/)
   const footer = page.getByRole('contentinfo')
   assert.match(await footer.innerText(), /only public or synthetic data/)
-  assert.equal(await footer.getByRole('link').getAttribute('href'), '#/pilot')
+  const pilotLink = footer.getByRole('link', { name: 'See the pilot design' })
+  assert.equal(await pilotLink.getAttribute('href'), '#/pilot')
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  await pilotLink.focus()
+  await page.keyboard.press('Enter')
+  await page.waitForURL(/#\/pilot$/)
 }
 
 async function checkTimeline(page) {

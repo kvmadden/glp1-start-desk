@@ -48,7 +48,7 @@ export default function App() {
       <footer className="a-foot">
         <div className="a-foot-author">
           <div><strong>Kevin Madden</strong><p>Independent portfolio work</p></div>
-          <a href="#/pilot">How a pilot would prove it</a>
+          <a href="#/pilot">See the pilot design</a>
         </div>
         <dl className="a-foot-notes">
           <div><dt>Data and independence</dt><dd>Built on personal time and equipment, using only public or synthetic data. Not affiliated with or sponsored by any employer.</dd></div>
