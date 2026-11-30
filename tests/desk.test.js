@@ -186,3 +186,31 @@ describe('breaks for the opening chart', async () => {
     }
   });
 });
+
+describe('what the refill and stock records establish', () => {
+  it('asks the patient to confirm dose history before a restart fax', async () => {
+    const { script } = await import('../src/ui/content.js');
+    const { PRODUCTS } = await import('../src/engine/labels.js');
+    const p = base({ startDay: -50, fills: [{ day: -50, strength: 0.25, ds: 28 }] });
+    const a = analyze(p, 0);
+    expect(a.action.title).toMatch(/supply gap/i);
+    expect(a.action.ask).toMatch(/if the patient confirms/i);
+    expect(script(p, a, PRODUCTS[p.product]).join(' ')).toMatch(/last injection/i);
+  });
+  it('does not promise an out-of-stock shipment or a ready refill', async () => {
+    const { buildPatients } = await import('../src/engine/patients.js');
+    const { PRODUCTS } = await import('../src/engine/labels.js');
+    const { script } = await import('../src/ui/content.js');
+    const cases = buildPatients().map(p => ({ p, a: analyze(p, 0) }));
+    const stock = cases.filter(({ a }) => a.action.type === 'stock');
+    expect(stock.length).toBeGreaterThan(0);
+    for (const { p, a } of stock) {
+      const lines = script(p, a, PRODUCTS[p.product]).join(' ');
+      expect(lines).toMatch(/check.*availability/i);
+      expect(lines).not.toMatch(/have ordered|should be here/i);
+    }
+    const refill = cases.find(({ a }) => a.action.type === 'refill' && a.missedDoses === 1);
+    expect(refill).toBeDefined();
+    expect(script(refill.p, refill.a, PRODUCTS[refill.p.product]).join(' ')).not.toMatch(/is ready/i);
+  });
+});

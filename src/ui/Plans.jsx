@@ -79,9 +79,10 @@ function Calculator() {
       <div className="calcgrid">
         <div className="seg" role="radiogroup" aria-label="Price per paid service month">
           {PRICES.map((p) => (
-            <button key={p.key} role="radio" aria-checked={price === p.value} className={price === p.value ? 'segbtn on' : 'segbtn'} onClick={() => setPrice(p.value)}>
+            <label key={p.key} className={price === p.value ? 'segbtn on' : 'segbtn'}>
+              <input type="radio" name="monthly-fee" checked={price === p.value} onChange={() => setPrice(p.value)} />
               {money2(p.value)} {p.label}
-            </button>
+            </label>
           ))}
         </div>
         <label>Lift in week-24 maintenance without a gap over 30 days, across all eligible starts, in points

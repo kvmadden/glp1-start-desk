@@ -25,7 +25,7 @@ export const SOURCES = {
     url: 'https://www.ssa.gov/OP_Home/ssact/title19/1927.htm',
   },
   practice: {
-    title: 'Pharmacist practice, not a label rule. Shown so a reviewer can disagree with it.',
+    title: 'Pharmacist workflow assumption',
     url: null,
   },
 };

@@ -1,20 +1,34 @@
 // Today's work list: every patient in their first 12 weeks, and one patient's next action.
 import React, { useEffect, useRef } from 'react';
-import { Ladder, MiniLadder, Cite } from './bits.jsx';
+import { Ladder, MiniLadder, Cite, useNarrow } from './bits.jsx';
 import { dateLabel, COVERAGE, USE, PRIORITY } from './format.js';
 import { BARRIERS, useDesk, detailOf, headline, isPhone } from './deskState.js';
 
 function Detail({ p, data, desk }) {
   const back = useRef(null);
-  useEffect(() => { if (desk.sheet && isPhone()) back.current?.focus({ preventScroll: true }); }, [desk.sheet, p.id]);
+  const phone = useNarrow();
+  const dialog = useRef(null);
+  const Frame = phone ? 'dialog' : 'article';
+  useEffect(() => {
+    const sheet = dialog.current;
+    if (!sheet || !desk.sheet) return;
+    sheet.showModal();
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    back.current?.focus({ preventScroll: true });
+    return () => {
+      sheet.close();
+      document.body.style.overflow = previous;
+    };
+  }, [desk.sheet, phone]);
   const d = detailOf(p, data, desk.done);
   const a = d.a;
   return (
-    <article className={desk.sheet ? 'a-detail open' : 'a-detail'} aria-live="polite">
+    <Frame ref={phone ? dialog : undefined} className={desk.sheet ? 'a-detail open' : 'a-detail'} aria-labelledby="patient-action" onCancel={phone ? (e) => { e.preventDefault(); desk.close(); } : undefined}>
       <button ref={back} className="a-back" onClick={desk.close}>← Back to work list</button>
-      <p className="a-who"><strong>{p.name}</strong>, {p.age}. {p.uses.map((u) => USE[u]).join(', ')}. {COVERAGE[p.coverage]}. {p.prescriber.name}, {p.prescriber.practice}</p>
+      <p className="a-who"><span className="a-case-label">Synthetic patient</span><strong>{p.name}</strong>, age {p.age}. {p.uses.map((u) => USE[u]).join(', ')}. {COVERAGE[p.coverage]}. {p.prescriber.name}, {p.prescriber.practice}</p>
       <p className={`a-kicker ${d.k.tone}`}>{d.k.label}{d.when ? `, ${d.when.toLowerCase()}` : ''}</p>
-      <h2 className="a-dtitle">{a.action.title}</h2>
+      <h2 className="a-dtitle" id="patient-action">{a.action.title}</h2>
       <p className="a-stand">{a.action.why}</p>
       {d.fax && (
         <div className="a-faxwrap">
@@ -41,7 +55,7 @@ function Detail({ p, data, desk }) {
       {d.quiet && <p className="a-note">{d.quiet}</p>}
       <div className="a-act">
         {a.action.kind !== 'none' && (d.isDone ? <span className="a-done">✓ Done at {d.doneAt}</span> : <button className="a-btn" onClick={() => desk.markDone(p.id)}>{d.verb}</button>)}
-        <span className="a-note">Rule: <Cite c={d.cite} /></span>
+        <span className="a-note"><Cite c={d.cite} /></span>
       </div>
       <section className="a-block">
         <header><h3>{d.prod.brand}, week {a.week} of 12</h3><span>{a.coverage.covered} of {a.coverage.elapsed} days covered</span></header>
@@ -61,7 +75,7 @@ function Detail({ p, data, desk }) {
           <ul className="a-lines">{d.fill.lines.map((l) => <li key={l.text} className={l.tone}>{l.text}</li>)}</ul>
         </section>
       </div>
-    </article>
+    </Frame>
   );
 }
 
@@ -76,7 +90,7 @@ function RetailChart({ desk }) {
     <section className="a-retail" aria-labelledby="retail-title">
       <div className="a-retailintro">
         <h2 id="retail-title">What could block the next fill?</h2>
-        <p>Patients with each barrier in the synthetic work list{timing ? <> under <strong>{timing}</strong></> : ''}. Select a bar to see their next actions.</p>
+        <p>Patients with each barrier in the synthetic work list{timing ? <> under <strong>{timing}</strong></> : ''}. A patient can have several barriers. Select a bar to see their next actions.</p>
       </div>
       <div>
         <div className="a-retailbars" role="group" aria-label="Filter patients by retail barrier">
@@ -125,7 +139,7 @@ export default function Today({ data, initial }) {
       <header className="a-deskhead">
         <div>
           <h1>{headline(desk.left)}</h1>
-          <p className="a-stand">{total} patients in their first 12 weeks. Holds first, then by the last day each action still works.</p>
+          <p className="a-stand">A pharmacist’s work list for {total} synthetic patients in their first 12 weeks on a GLP-1. Safety holds come first, followed by the earliest deadlines.</p>
         </div>
         <div className="a-filter" role="radiogroup" aria-label="Action timing">
           {[{ key: 'all', label: 'All', n: desk.view.cohortTotal }, ...PRIORITY.map((g) => ({ key: g.key, label: g.label, n: desk.view.deadlines[g.key] }))].map((f) => (

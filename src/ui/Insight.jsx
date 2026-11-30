@@ -198,13 +198,13 @@ export default function Insight({ data, go }) {
       <section className="a-chapter">
         <p className="a-num">2</p>
         <h2>When could a flagged issue interrupt the next fill?</h2>
-        <p className="a-stand narrow">Every step up is a new strength, a new prescription, often a new approval. The supply runs out on a known day.</p>
+        <p className="a-stand narrow">A dose increase can require a new prescription or another approval. The days supplied on the last fill give the pharmacist a date to work back from.</p>
         <BreakStrip data={data} go={go} />
       </section>
       <section className="a-chapter">
         <p className="a-num">3</p>
-        <h2>The pharmacy sees <em>all of them</em> in one place.</h2>
-        <p className="a-stand narrow">The prescriber and the plan each see part of the picture. The counter sees the whole thing, often days before the patient gives up.</p>
+        <h2>Which barriers can the pharmacy <em>spot early?</em></h2>
+        <p className="a-stand narrow">The pharmacy can check its prescription file, rejected claims and shelf stock. Understanding side effects or an unaffordable copay takes a conversation with the patient.</p>
         <WhoSees />
       </section>
       <section className="a-chapter a-close">

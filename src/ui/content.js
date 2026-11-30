@@ -20,14 +20,14 @@ export const SEES = {
   pa: ['maybe', 'yes', 'yes'],
   cost: ['no', 'no', 'yes'],
   stock: ['no', 'no', 'yes'],
-  effects: ['maybe', 'no', 'yes'],
+  effects: ['maybe', 'no', 'maybe'],
 };
 export const SEES_NOTE = {
   rx: ['Only if they track the schedule', '', 'The file has no Rx for the next strength'],
   pa: ['After a denial notice', 'It issued the approval', 'The claim rejects at the counter'],
   cost: ['', 'A manufacturer card is outside the plan', 'The card adjudicates at the register'],
   stock: ['', '', 'The shelf and the order'],
-  effects: ['If the patient calls', '', 'At every step-up pickup'],
+  effects: ['When the patient reports symptoms', '', 'When the patient reports symptoms at pickup or follow-up'],
 };
 export const WHO = ['Prescriber', 'Plan or PBM', 'Pharmacy'];
 
@@ -48,16 +48,19 @@ export function script(p, a, prod) {
   if (t === 'reassess') {
     return [`${n}, I am asking your prescriber what to do about the side effects on this dose.`, 'Until they answer, keep sipping fluids, eat small meals, and call me if you cannot keep anything down.'];
   }
+  if (t === 'restart') {
+    return ['When was your last injection, and what dose did you take? Did you use a supply from another pharmacy?'];
+  }
   if (t === 'refill') {
     return a.missedDoses === 1
-      ? [`Your last box ran out ${a.coverage.gapDays} days ago. Your ${a.current}\u00a0mg is ready.`, `The ${prod.brand} rule for a missed dose: ${prod.missedRule.charAt(0).toLowerCase() + prod.missedRule.slice(1)}`, 'What got in the way this time?']
+      ? [`Our fill history shows a ${a.coverage.gapDays}-day gap. When did you take your last dose?`, `The ${prod.brand} rule for a missed dose: ${prod.missedRule.charAt(0).toLowerCase() + prod.missedRule.slice(1)}`, 'What got in the way this time?']
       : [`Your ${a.current}\u00a0mg runs out ${dayName(a.nextFillDay)}. Want me to fill it today so you do not miss a week?`];
   }
   if (t === 'cost') {
     return [`Your savings card ends before your next fill, so the next box could cost $${p.card.copayWithout}.`, 'Do you want me to check whether the card renews, or ask your prescriber about an option your plan covers at a lower cost?', 'If cost will stop you, tell me now. Stopping in the middle of a step is harder to restart than a plan made with your prescriber.'];
   }
   if (t === 'stock') {
-    return [`Your next step, ${a.next || a.current}\u00a0mg, is out at this store. I have ordered it.`, `It should be here before your supply ends ${dayName(a.nextFillDay)}. If it is not, I will call and we will find it at a nearby store.`];
+    return [`Your next strength, ${a.next || a.current}\u00a0mg, is out of stock here. I’ll check availability with our supplier and nearby pharmacies.`, `Our records put your next fill on ${dateLabel(a.nextFillDay)}. How much do you have left? I’ll call you back once I have a confirmed option.`];
   }
   if (t === 'bridge') {
     return ['Medicare drug plans do not cover this medicine when weight is the only reason it is used.', 'The Medicare GLP-1 Bridge may cover it for $50 a month through December 2027. Let me check whether you qualify before your next fill.'];

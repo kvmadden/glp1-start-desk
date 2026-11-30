@@ -168,16 +168,15 @@ function chooseAction(c) {
   }
   if (missedDoses >= 2) {
     const labelRestart = prod.restartAfterMissed != null && missedDoses >= prod.restartAfterMissed;
-    const lower = prod.steps[Math.max(0, prod.steps.indexOf(current) - 1)];
     return {
-      kind: 'fax', type: 'restart', title: `Ask which dose to restart at after ${missedDoses} missed weeks`, by: today,
+      kind: 'fax', type: 'restart', title: 'Confirm the supply gap and ask about restarting', by: today,
       why: labelRestart
-        ? `${missedDoses} weekly doses without supply. The label says to restart the escalation at a lower dose after 2 or more missed doses.`
-        : `${missedDoses} weekly doses without supply. The ${prod.brand} label gives no restart rule, so the prescriber decides.`,
+        ? `Recorded fills leave a ${cov.gapDays}-day gap. If at least two consecutive doses were missed, the injection label says to restart the escalation at a lower dose.`
+        : `Recorded fills leave a ${cov.gapDays}-day gap. The ${prod.brand} label gives no restart rule after multiple missed doses. Confirm the dose history with the patient and ask the prescriber how to proceed.`,
       cite: prod.cite.missed,
       ask: labelRestart
-        ? `No supply for ${missedDoses} weeks. The label says to restart at a lower dose. Please send a prescription for ${lower}\u00a0mg, or the dose you prefer.`
-        : `No supply for ${missedDoses} weeks on ${current}\u00a0mg. Please confirm whether to restart at ${current}\u00a0mg or at ${lower}\u00a0mg.`,
+        ? `Our fill history shows a ${cov.gapDays}-day gap. Please advise which ${prod.brand} dose to use if the patient confirms at least two missed doses.`
+        : `Our fill history shows a ${cov.gapDays}-day gap on ${prod.brand} ${current}\u00a0mg. Please advise how to restart if the patient confirms an interruption.`,
     };
   }
   if (tol.call === 'reassess') {
@@ -212,7 +211,7 @@ function chooseAction(c) {
     return { kind: 'call', type: 'procedure', title: 'Call before the procedure', by: today + 1, why: 'The drug slows stomach emptying, and the label reports aspiration under anesthesia or deep sedation. It tells patients to inform their care team before any planned procedure.', cite: prod.cite.warnings };
   }
   if (missedDoses === 1 || (nextFillDay - today <= 2 && !p.fills.some((f) => f.day > today))) {
-    return { kind: 'call', type: 'refill', title: missedDoses === 1 ? 'Call: one dose late' : 'Call: supply ends in 2 days', by: today + (missedDoses === 1 ? 0 : 1), why: `${prod.brand} label: ${prod.missedRule}`, cite: prod.cite.missed };
+    return { kind: 'call', type: 'refill', title: missedDoses === 1 ? 'Check a possible missed dose' : 'Check the upcoming refill', by: today + (missedDoses === 1 ? 0 : 1), why: `${prod.brand} label: ${prod.missedRule}`, cite: prod.cite.missed };
   }
   if (stepJustHappened && today - firstAtCurrent >= CHECKIN_AFTER_STEP_DAYS - 1) {
     return { kind: 'call', type: 'checkin', title: `Check in on the new ${current}\u00a0mg dose`, by: firstAtCurrent + CHECKIN_AFTER_STEP_DAYS + 2, why: 'A few days after a new strength is when stomach effects show and people decide whether to keep going.', cite: cite('practice') };
