@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
+import { STOP_STUDY } from '../engine/sources.js';
 import { ANCHORS, COVERAGE } from '../engine/payer.js';
-import { BILLED_MONTHS, CASH, COHORT, FLOOR, LIFT, MEDICARE, MINUTES, PLAN_AT_TARGET, PRICES, REQUIRED_PROGRAM, REPLAY, SRC, TARGET, WASTED_MONTHS, cashScenario, laborPerMember, wasteMath } from '../engine/employerCase.js';
+import { BILLED_MONTHS, CASH, COHORT, FLOOR, LIFT, MEDICARE, MINUTES, NET_SEMAGLUTIDE_PER_YEAR, PLAN_AT_TARGET, PRICES, REQUIRED_PROGRAM, REPLAY, SRC, TARGET, WASTED_MONTHS, cashScenario, laborPerMember, wasteMath } from '../engine/employerCase.js';
 
 const BUNDLE = [
   'Start visit before the first dose',
@@ -29,7 +30,7 @@ const ext = { target: '_blank', rel: 'noreferrer' };
 
 // Total cost of care above matched controls, obesity without diabetes, intent to treat.
 const OFFSET = [{ y: 'Year 1', v: 7071 }, { y: 'Year 2', v: 4777 }, { y: 'Year 3', v: 4490 }];
-const OFFSET_SOURCE = { text: 'Prime Therapeutics, 3-year cost study, Apr 2026. 10,094 members on GLP-1s against 29,570 matched controls', url: 'https://www.primetherapeutics.com/documents/d/primetherapeutics/pt_glp-1-obesity-treatment-3-year-cost-offset-study-with-non-glp1-pb-trends' };
+const OFFSET_SOURCE = { text: 'Prime Therapeutics, 3-year cost study, April 2026. 10,094 treated members and 29,570 matched control observations (29,234 distinct people)', url: 'https://www.primetherapeutics.com/documents/d/primetherapeutics/pt_glp-1-obesity-treatment-3-year-cost-offset-study-with-non-glp1-pb-trends' };
 
 const AT_TARGET_LIFT = wasteMath({ price: TARGET, liftPts: LIFT.pilotTarget });
 const LADDER_MAX = 70;
@@ -62,7 +63,7 @@ function Ladder() {
         ))}
       </ol>
       <dl className="a-chart-notes">
-        <div><dt>Labor cost</dt><dd>Median wages are divided by 0.70 because wages account for 70% of employer cost.
+        <div><dt>Labor cost</dt><dd>Median hourly pay is divided by 0.70 using the private-industry average wage share as a benefits allowance.
           <div className="a-wage-sources"><a href={SRC.rph.url} {...ext}>{SRC.rph.text}</a><a href={SRC.tech.url} {...ext}>{SRC.tech.text}</a><a href={SRC.ecec.url} {...ext}>{SRC.ecec.text}</a></div>
         </dd></div>
         <div><dt>Model assumptions</dt><dd>The 36-month model includes setup and rollout costs in its price floor and payback. Volume, staffing minutes and effects are assumptions. The baseline replay times the work in four stores.</dd></div>
@@ -80,7 +81,13 @@ function Calculator() {
   return (
     <section className="calc" aria-label="What must be true">
       <h2>Check the fee against both sides</h2>
-      <p className="sub">Planning arithmetic, not a forecast. Lift is measured across all eligible starts. Take-up is assumed at 80%, with three paid months per enrollee.</p>
+      <p className="sub">Planning arithmetic, not a forecast. Lift means the difference in outcome rates across all eligible starts in each arm. Take-up is assumed at 80%, with three paid months per enrollee.</p>
+      <details className="a-method">
+        <summary>How the proposal is priced</summary>
+        <p><strong>Fee and enrollment.</strong> {money0(TARGET)} is a round offer to test above the modeled cost floor. {money0(REQUIRED_PROGRAM)} tests a higher price. Neither is a signed rate. Three paid months cover the proposed first 12 weeks of support. The 80% enrollment assumption determines how many eligible starts generate fees. Measure actual enrollment before pricing a contract.</p>
+        <p><strong>Effect and spend.</strong> The proposed decision threshold is six additional successes per 100 eligible starts. The slider tests other outcomes, including zero. Both two-fill assumptions are examples. One assigns value to earlier fills. The other adds future drug spend. Claims in both arms would replace those quantities.</p>
+        <p><strong>Pharmacy cash.</strong> The 36-month example includes {money0(CASH.setup)} for setup and monthly central staffing of {money0(CASH.pilotCentralMonthly)}, {money0(CASH.waveCentralMonthly)} and {money0(CASH.scaleCentralMonthly)} as the pilot grows to {CASH.waveStores} and then {CASH.scaleStores} stores. It discounts monthly cash at {100 * CASH.annualDiscount}% annually divided by 12. Replace these budgets, volumes and discount rate with finance estimates and signed terms.</p>
+      </details>
       <div className="calcgrid">
         <div className="seg" role="radiogroup" aria-label="Price per paid service month">
           {PRICES.map((p) => (
@@ -100,7 +107,7 @@ function Calculator() {
         <div className="hotout"><span className="big mono">{w.liftNeeded.toFixed(2)}</span><span className="sub">points needed to match {money2(price)} on the proxy. Assumed ceiling: {LIFT.ceiling}</span></div>
       </div>
       <p className="verdict" aria-live="polite">{verdict(price, lift, w)}</p>
-      <p className="sub">Assume {WASTED_MONTHS} prior fills are reclassified for each additional success: {money0(w.perConverted)} at {money0(w.drugMonth)} a month (<a href={SRC.phti.url} {...ext}>{SRC.phti.text}</a>). Neither the fill assumption nor the {LIFT.ceiling}-point ceiling is measured. The ceiling assumes a 40% baseline and 20% of failures are fixable. Step 1 replaces these assumptions.</p>
+      <p className="sub">Assume {WASTED_MONTHS} prior fills are reclassified for each additional success: {money0(w.perConverted)} at {money0(w.drugMonth)} per month. That monthly value is one twelfth of {money0(NET_SEMAGLUTIDE_PER_YEAR)}, an aggregate annual net-price estimate for injectable semaglutide from Q1 2025. Actual employer prices vary. <a href={SRC.icer.url} {...ext}>{SRC.icer.text}</a>. Neither the fill assumption nor the {LIFT.ceiling}-point ceiling is measured. At a 40% baseline, 60 in 100 miss the outcome. Assuming one in five of those could be helped gives a 12-point upper scenario. Step 1 replaces these assumptions.</p>
       <div className="calcout">
         <div><span className="big mono">{money0(employerSpend / COHORT.eligiblePerArm)}</span><span className="sub">illustrative added employer spend per eligible start, including fees and two extra fills per success</span></div>
         <div><span className="big mono">{money0(cash.npv3yr)}</span><span className="sub">36-month pharmacy NPV, assuming the staged rollout and signed volume</span></div>
@@ -139,7 +146,7 @@ export default function Plans() {
       <section className="planlead">
         <p className="eyebrow">For employers</p>
         <h1>First check whether pharmacist GLP-1 support <span className="hl">earns a test</span>.</h1>
-        <p className="lede">Reserve 120 hours within the existing budget, about {money0(REPLAY.budget)}, to replay claims, time the work and secure employer terms. The head of Pharmacy Evolution would own the decision with Finance. This is a proposal with no outcome evidence. All costs, volumes and effects below are planning assumptions.</p>
+        <p className="lede">Reserve 120 hours within the existing budget, about {money0(REPLAY.budget)}, to replay claims, time the work and secure employer terms. The head of Pharmacy Evolution would own the decision with Finance. The figures below combine public cost data with hypothetical service fees, volumes and effects. The service has no measured outcomes.</p>
         <div className="calcout">
           <div><span className="big mono">{money0(TARGET)}</span><span className="sub">proposed price per paid month, with three months per enrollee</span></div>
           <div><span className="big mono">{money0(PLAN_AT_TARGET.cashToDecision)}</span><span className="sub">separate net test commitment if step 1 passes, about {money0(COHORT.grossCost)} gross before fees</span></div>
@@ -148,14 +155,14 @@ export default function Plans() {
         <h2>A service for employers that already cover the drug</h2>
         <p>Self-insured employers, through their PBM if useful. More starts reaching maintenance may mean more drug spend. The buyer must accept the service under its coverage rules and agree to a spend cap. Lower medical costs are not assumed.</p>
         <div className="offset">
-          <p className="sub">Total cost of care above matched members not on a GLP-1, per member per year</p>
+          <p className="sub">Estimated difference in annual total cost growth from baseline, GLP-1 starters versus matched controls (2025 dollars per member)</p>
           <ol>
             {OFFSET.map((o, i) => (
               <li key={o.y}><span className="oy">{o.y}</span><span className="otrack"><i style={{ width: `${(o.v / 7071) * 100}%`, animationDelay: `${120 + i * 120}ms` }} /></span><span className="mono ov">+{money0(o.v)}</span></li>
             ))}
           </ol>
           <div className="a-study-source">
-            <p>Prime found higher total costs in each year. Medical spend was not lower, even in adherent members. This matched observational study did not test the proposed service.</p>
+            <p>Total costs grew more in each year for GLP-1 starters than for matched controls. The researchers found no significant medical-spending offset in the adherent subgroup. This observational study did not test the proposed service.</p>
             <a href={OFFSET_SOURCE.url} {...ext}>{OFFSET_SOURCE.text}</a>
           </div>
         </div>
@@ -169,20 +176,14 @@ export default function Plans() {
         <article className="mcard">
           <h3>Lead buyer: employers</h3>
           <p>Self-insured employers that already cover GLP-1s for weight, buying through their PBM, and testing whether pharmacist support helps more eligible starts reach maintenance. Coverage-program fit and renewal terms must be agreed in advance.</p>
-          <p className="sub">The stop reasons on the Insight page come from 288 adults with overweight or obesity and without type 2 diabetes, about 77% privately insured (<a href={SRC.cleveland.url} {...ext}>{SRC.cleveland.text}</a>). This is context for weight-management support. It does not measure this proposed service.</p>
+          <p className="sub">The stop reasons on the Insight page come from 288 adults with overweight or obesity and without type 2 diabetes, 221 of 288 privately insured (<a href={STOP_STUDY.url} {...ext}>{STOP_STUDY.title}</a>). This is context for weight-management support. It does not measure this proposed service.</p>
           <Coverage />
         </article>
         <article className="mcard">
           <h3>Why not a Medicare plan</h3>
-          <p>A Medicare plan is an alternate planning scenario, not part of the employer cohort. Per contract, at the {money2(TARGET)} target:</p>
-          <ul className="plist">
-            <li>About {MEDICARE.extraAdherent} extra adherent members, or +{MEDICARE.d08Points} points on the diabetes adherence measure (D08), which CMS publishes in whole percents</li>
-            <li>About {money0(MEDICARE.feePerAdherent)} in fees per extra adherent member, {money0(MEDICARE.costPerAdherentWithDrug)} with the added drug</li>
-            <li>About {Math.round(MEDICARE.starts)} starts, {MEDICARE.eligible} enter D08. Fees and extra drug total {money0(MEDICARE.totalCost)}</li>
-            <li>Break-even needs an added {MEDICARE.addedChancePoints} percentage-point chance of crossing 4 Stars. The actual chance is unknown, and the bonus is modeled three years later</li>
-            <li>About {MEDICARE.contractsFor500Stores} contracts to fill 500 stores</li>
-          </ul>
-          <p className="sub">From the planning model. Measure rules: <a href={SRC.cmsNotes.url} {...ext}>{SRC.cmsNotes.text}</a>.</p>
+          <p>CMS measures days covered by qualifying diabetes medicines. For D08, eligible members need at least two fills on different dates and a treatment period of at least 91 days, subject to CMS exclusions. At least 80% of days must be covered to count as adherent. <a href={SRC.cmsNotes.url} {...ext}>{SRC.cmsNotes.text}, pp. 101–102</a>.</p>
+          <p><strong>A denominator example.</strong> Suppose {MEDICARE.eligible} members receive support and {MEDICARE.liftPoints} percentage points more meet that standard. That would be {MEDICARE.extraAdherent} additional adherent members. In a contract with {MEDICARE.measureDenominator.toLocaleString('en-US')} measure-eligible members, {MEDICARE.extraAdherent} divided by {MEDICARE.measureDenominator.toLocaleString('en-US')} would raise the contract rate by {MEDICARE.d08Points} percentage points.</p>
+          <p className="sub">The group sizes and improvement are hypothetical. A Star rating depends on other measures and cut points. We have no contract-specific bonus estimate.</p>
         </article>
       </section>
 

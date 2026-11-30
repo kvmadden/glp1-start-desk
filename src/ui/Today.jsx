@@ -143,6 +143,11 @@ export default function Today({ data, initial }) {
         <div>
           <h1>{headline(desk.left)}</h1>
           <p className="a-stand">A pharmacist’s work list for {total} synthetic patients in their first 12 weeks on a GLP-1. Safety holds come first, followed by the earliest deadlines.</p>
+          <details className="a-method">
+            <summary>Where do these numbers come from?</summary>
+            <p>Each fictional case illustrates a different decision. Counts reflect the cases shown. A patient can have several barriers, and their frequency here says nothing about how common they are in a pharmacy.</p>
+            <p>Fill dates, copays, insurance approvals and stock are invented for the exercise. The desk estimates supply from fills. A patient can confirm doses taken. The three-day fax lead is a proposed buffer for a prescriber reply. Each clinical rule links to its prescribing information in the work item.</p>
+          </details>
         </div>
         <div className="a-filter" role="radiogroup" aria-label="Action timing">
           {[{ key: 'all', label: 'All', n: desk.view.cohortTotal }, ...PRIORITY.map((g) => ({ key: g.key, label: g.label, n: desk.view.deadlines[g.key] }))].map((f) => (

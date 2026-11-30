@@ -1,4 +1,10 @@
 // Every rule the desk applies points at one of these. Labels were read on DailyMed on 2026-11-24.
+export const STOP_STUDY = {
+  title: 'Gasoyan et al., Obesity, December 2025',
+  text: 'One health system reviewed 288 adults with overweight or obesity and without type 2 diabetes who discontinued injectable semaglutide or tirzepatide within a year.',
+  url: 'https://pubmed.ncbi.nlm.nih.gov/41039650/',
+};
+
 export const SOURCES = {
   wegovy: {
     title: 'Wegovy (semaglutide) prescribing information, revised 6/2026',
