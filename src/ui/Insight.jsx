@@ -112,8 +112,8 @@ function BreakStrip({ data, go }) {
   const placed = layoutDots(pts, x, yOf, laneH, narrow);
   return (
     <figure className="a-fig wide">
-      <figcaption className="a-figtitle">{pts.length} of {total} synthetic patients have a dated break</figcaption>
-      <svg viewBox={`0 0 ${W} ${H}`} className="a-strip" role="img" aria-label={`Dated breaks over the next ${horizon} days`}>
+      <figcaption className="a-figtitle">{pts.length} of {total} synthetic patients have a follow-up on this timeline</figcaption>
+      <svg viewBox={`0 0 ${W} ${H}`} className="a-strip" role="img" aria-label={`Follow-ups over the next ${horizon} days`}>
         {weekTicks.map((d) => (
           <g key={d}>
             <line x1={x(d)} x2={x(d)} y1={T - 6} y2={H} className="a-grid" />
@@ -145,7 +145,7 @@ function BreakStrip({ data, go }) {
           </g>
         )}
       </svg>
-      <p className="a-note">Each dot marks one patient’s next flagged issue. {unplotted} {unplotted === 1 ? 'patient has' : 'patients have'} no break shown. The work list also includes routine check-ins and procedure reminders. {fine && 'Click a dot to open the patient.'}</p>
+      <p className="a-note">Today includes urgent calls and existing gaps. Later dates mark the next fill affected. {unplotted} {unplotted === 1 ? 'patient has' : 'patients have'} no follow-up plotted. The work list also includes routine check-ins and procedure reminders. {fine && 'Click a dot to open the patient.'}</p>
       {!fine && <button className="a-link a-open" onClick={() => go('desk')}>Open the work list →</button>}
     </figure>
   );

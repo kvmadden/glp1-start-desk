@@ -19,11 +19,11 @@ describe('the next-break timeline', () => {
     const data = { order: patients.map(p => p.id), patients: Object.fromEntries(patients.map(p => [p.id, p])) };
     const html = renderToStaticMarkup(React.createElement(Insight, { data, go: () => {} }));
     const strip = html.match(/<svg[^>]*class="a-strip".*?<\/svg>/s)[0];
-    expect(html).toContain('2 of 3 synthetic patients have a dated break');
+    expect(html).toContain('2 of 3 synthetic patients have a follow-up on this timeline');
     expect(strip).toContain('next 21 days');
     const xs = [...strip.matchAll(/class="a-dot still supply" cx="([^"]+)"/g)].map(m => Number(m[1]));
     expect(xs).toHaveLength(2);
     expect(xs[1]).toBeGreaterThan(xs[0]);
-    expect(html).toContain('1 patient has no break shown');
+    expect(html).toContain('1 patient has no follow-up plotted');
   });
 });

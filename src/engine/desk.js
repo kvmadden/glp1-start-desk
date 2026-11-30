@@ -242,7 +242,7 @@ export function mustToday(a, today) {
 // Money and paperwork breaks are the ones the pharmacy sees before anyone else.
 export const BREAKS = [
   { key: 'rx', label: 'No prescription for the next strength', kind: 'paperwork' },
-  { key: 'pa', label: 'Approval covers the old strength only', kind: 'paperwork' },
+  { key: 'pa', label: 'Approval expires or excludes the next strength', kind: 'paperwork' },
   { key: 'cost', label: 'Card ends or coverage gap', kind: 'money' },
   { key: 'stock', label: 'Next strength out of stock', kind: 'supply' },
   { key: 'effects', label: 'Side effects or a red flag', kind: 'clinical' },
