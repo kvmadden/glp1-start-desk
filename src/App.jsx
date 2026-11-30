@@ -46,11 +46,14 @@ export default function App() {
         {tab === 'pilot' && <div className="a-carry"><Pilot /></div>}
       </main>
       <footer className="a-foot">
-        <div className="a-foot-text">
-          <p>Independent portfolio work by Kevin Madden. Not affiliated with or sponsored by any employer. Built on personal time and equipment, using only public or synthetic data.</p>
-          <p>Dose rules from the FDA labels for Wegovy, Ozempic, Zepbound and Mounjaro. Every dose decision goes to the prescriber.</p>
+        <div className="a-foot-author">
+          <div><strong>Kevin Madden</strong><p>Independent portfolio work</p></div>
+          <a href="#/pilot">See the pilot design</a>
         </div>
-        <a href="#/pilot">How a pilot would prove it</a>
+        <dl className="a-foot-notes">
+          <div><dt>Data and independence</dt><dd>Built on personal time and equipment, using only public or synthetic data. Not affiliated with or sponsored by any employer.</dd></div>
+          <div><dt>Dose rules</dt><dd>From the FDA labels for Wegovy, Ozempic, Zepbound and Mounjaro. Every dose decision goes to the prescriber.</dd></div>
+        </dl>
       </footer>
     </div>
   );
