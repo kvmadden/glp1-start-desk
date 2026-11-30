@@ -2,11 +2,23 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import Insight from '../src/ui/Insight.jsx';
-import { breakOf } from '../src/engine/desk.js';
+import { analyze, breakOf } from '../src/engine/desk.js';
+import { buildPatients } from '../src/engine/patients.js';
 
 const state = (type, nextFillDay, by = 0) => ({ nextFillDay, action: { type, kind: 'call', by, title: 'Follow up' } });
 
 describe('the next-break timeline', () => {
+  it('distinguishes the affected fill from the action deadline in each dated work link', () => {
+    const patients = buildPatients().map(p => ({ ...p, analysis: analyze(p, 0) }));
+    const data = { order: patients.map(p => p.id), patients: Object.fromEntries(patients.map(p => [p.id, p])) };
+    const html = renderToStaticMarkup(React.createElement(Insight, { data }));
+    const item = id => html.match(new RegExp(`<a href="#/desk\\?p=${id}"[^>]*>(.*?)</a>`, 's'))[1].replace(/<[^>]+>/g, ' ');
+    expect(item('G-323')).toContain('Next fill Nov 29. Fax prescriber today (Nov 24).');
+    expect(item('G-306')).toContain('Next fill Dec 15. Fax prescriber by Dec 12.');
+    expect(item('G-318')).toContain('Refill due Nov 26. Call patient by Nov 25.');
+    expect(item('G-308')).toContain('Hold today (Nov 24).');
+    expect(item('G-308')).not.toContain('Next fill');
+  });
   it('uses the day supply runs out, and today for an urgent clinical call or an existing gap', () => {
     expect(breakOf(state('refill', 2))).toEqual({ key: 'gap', day: 2 });
     expect(breakOf(state('restart', -7))).toEqual({ key: 'gap', day: 0 });

@@ -8,7 +8,7 @@ Live: [glp1.kvmadden.com](https://glp1.kvmadden.com)
 
 The patients are synthetic. No real patient, prescriber or claim is used. Dose rules come from the FDA labels for Wegovy, Ozempic, Zepbound and Mounjaro ([docs/SOURCES.md](docs/SOURCES.md)).
 
-![The opening chart: each patient's next break, by the day it hits](docs/img/breaks.png)
+![Next fill at risk or urgent follow-up for 22 of 32 fictional patients through Dec 15](docs/img/breaks.png)
 
 ![The work list: one patient's next action, a fax to the prescriber for the next strength](docs/img/today.png)
 

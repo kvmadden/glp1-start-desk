@@ -7,7 +7,7 @@ import { buildPatients } from '../src/engine/patients.js';
 import { analyze } from '../src/engine/desk.js';
 
 const root = new URL('..', import.meta.url).pathname;
-const BANNED = [/\/Users\//, /\/Volumes\//, /HubData/, /\/private\/tmp/, /~\/dev/, /MFW_UMBRELLA_ROOT/, /OPERATOR_ECOSYSTEM_ROOT/, /localhost/, /127\.0\.0\.1/];
+const BANNED = [/\/Users\//, /\/Volumes\//, /HubData/, /\/private\/tmp/, /~\/dev/, /MFW_UMBRELLA_ROOT/, /OPERATOR_ECOSYSTEM_ROOT/, /localhost/, /127\.0\.0\.1/, /\bstore\s*#?\s*\d+\b/i];
 
 function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {
@@ -26,7 +26,7 @@ describe('public text guard', () => {
     expect(files.length).toBeGreaterThan(10);
   });
   for (const f of files) {
-    it(`${f.slice(root.length)} has no local paths and no em dashes`, () => {
+    it(`${f.slice(root.length)} has no local paths, numbered stores or em dashes`, () => {
       const text = readFileSync(f, 'utf8');
       for (const re of BANNED) expect(text, String(re)).not.toMatch(re);
       expect(text).not.toMatch(/—/);
