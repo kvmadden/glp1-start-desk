@@ -54,7 +54,12 @@ function Detail({ p, data, desk }) {
       )}
       {d.quiet && <p className="a-note">{d.quiet}</p>}
       <div className="a-act">
-        {a.action.kind !== 'none' && (d.isDone ? <span className="a-done">✓ Done at {d.doneAt}</span> : <button className="a-btn" onClick={() => desk.markDone(p.id)}>{d.verb}</button>)}
+        {a.action.kind !== 'none' && (d.isDone ? <div role="status">
+          <span className="a-done">✓ {d.fax ? 'Fax sent' : 'Done'} at {d.doneAt}</span>
+          {d.fax && <p className="a-note">{['step', 'renew'].includes(a.action.type)
+            ? 'Check the prescriber’s reply, then the dispensing record to see whether the next prescription was filled.'
+            : 'Check for the prescriber’s reply.'}</p>}
+        </div> : <button className="a-btn" onClick={() => desk.markDone(p.id)}>{d.verb}</button>)}
         <span className="a-note"><Cite c={d.cite} /></span>
       </div>
       <section className="a-block">
@@ -142,11 +147,12 @@ export default function Today({ data, initial }) {
       <header className="a-deskhead">
         <div>
           <h1>{headline(desk.left)}</h1>
-          <p className="a-stand">A pharmacist’s work list for {total} synthetic patients in their first 12 weeks on a GLP-1. Safety holds come first, followed by the earliest deadlines.</p>
+          <p className="a-stand">A pharmacist’s work list for {total} synthetic patients in their first 12 weeks on a GLP-1. Handle safety holds first, then work by deadline on issues that could interrupt the next fill.</p>
           <details className="a-method">
             <summary>Where do these numbers come from?</summary>
             <p>Each fictional case illustrates a different decision. Counts reflect the cases shown. A patient can have several barriers, and their frequency here says nothing about how common they are in a pharmacy.</p>
             <p>Fill dates, copays, insurance approvals and stock are invented for the exercise. The desk estimates supply from fills. A patient can confirm doses taken. The three-day fax lead is a proposed buffer for a prescriber reply. Each clinical rule links to its prescribing information in the work item.</p>
+            <a href="#/pilot">See how the proposed pilot would compare fills with usual care.</a>
           </details>
         </div>
         <div className="a-filter" role="radiogroup" aria-label="Action timing">
@@ -169,12 +175,14 @@ export default function Today({ data, initial }) {
                 {g.rows.map((x) => {
                   const a = x.analysis;
                   const prod = data.products[x.product];
+                  const deadline = a.action.by <= 0 ? 'today' : dateLabel(a.action.by);
+                  const loggedAction = a.action.kind === 'fax' ? 'fax sent' : 'done';
                   return (
                     <li key={x.id}>
                       <button className={`a-row${desk.sel === x.id ? ' on' : ''}${desk.done[x.id] ? ' done' : ''}`} onClick={(e) => openPatient(e.currentTarget, x.id)} aria-current={desk.sel === x.id}>
                         <span className="a-rowtop">
                           <strong>{x.name}</strong>
-                          {a.action.by != null && <span className={`a-due ${a.priority}`}>{desk.done[x.id] ? 'done' : a.action.by <= 0 ? 'today' : dateLabel(a.action.by)}</span>}
+                          {a.action.by != null && <span className={`a-due ${a.priority}`}>{desk.done[x.id] ? loggedAction : deadline}</span>}
                         </span>
                         <span className="a-rowmeta"><MiniLadder steps={prod.steps} current={a.current} next={a.next} target={x.target} />{prod.brand} {a.current}&nbsp;mg, week {a.week}</span>
                         <span className="a-rowact">{a.action.title}</span>

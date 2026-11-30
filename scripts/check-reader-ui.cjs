@@ -40,6 +40,14 @@ async function checkFax(page) {
     assert.match(await detail.locator('.a-ask').innerText(), /in 2 days/)
   }
   await page.emulateMedia({ media: 'screen' })
+  assert.match(await detail.locator('.a-stand').innerText(), /no prescription on file for 0\.5\s*mg/i)
+  const supply = await detail.locator('.a-two .a-block').last().innerText()
+  await detail.getByRole('button', { name: 'Mark fax as sent' }).click()
+  assert.match(await detail.locator('.a-act').innerText(), /Fax sent at/)
+  assert.match(await detail.locator('.a-act').innerText(), /dispensing record/)
+  assert.equal(await detail.locator('.a-two .a-block').last().innerText(), supply)
+  await detail.getByRole('button', { name: /Back to work list/ }).click()
+  assert.equal(await page.locator('.a-row.on .a-due').innerText(), 'fax sent')
 }
 
 async function checkTooltipBox(tip) {
