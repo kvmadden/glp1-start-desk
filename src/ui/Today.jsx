@@ -155,14 +155,17 @@ export default function Today({ data, initial }) {
             <a href="#/pilot">See how the proposed pilot would compare fills with usual care.</a>
           </details>
         </div>
-        <div className="a-filter" role="radiogroup" aria-label="Action timing">
-          {[{ key: 'all', label: 'All', n: desk.view.cohortTotal }, ...PRIORITY.map((g) => ({ key: g.key, label: g.label, n: desk.view.deadlines[g.key] }))].map((f) => (
-            <label key={f.key} className={desk.filter === f.key ? 'on' : ''}>
-              <input type="radio" name="timing" checked={desk.filter === f.key} onChange={() => desk.setFilter(f.key)} />
-              {f.key !== 'all' && <i aria-hidden="true" className={`a-sq ${f.key}`} />}{f.label} <span>{f.n}</span>
-            </label>
-          ))}
-        </div>
+        <fieldset className="a-choice" role="radiogroup">
+          <legend>Action timing</legend>
+          <div className="a-filter">
+            {[{ key: 'all', label: 'All', n: desk.view.cohortTotal }, ...PRIORITY.map((g) => ({ key: g.key, label: g.label, n: desk.view.deadlines[g.key] }))].map((f) => (
+              <label key={f.key} className={desk.filter === f.key ? 'on' : ''}>
+                <input type="radio" name="timing" checked={desk.filter === f.key} onChange={() => desk.setFilter(f.key)} />
+                {f.key !== 'all' && <i aria-hidden="true" className={`a-sq ${f.key}`} />}{f.label} <span>{f.n}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
       </header>
       <RetailChart desk={desk} />
       <div ref={detailAnchor} className="a-split">

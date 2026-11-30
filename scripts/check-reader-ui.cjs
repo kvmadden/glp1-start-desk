@@ -11,6 +11,13 @@ async function checkMasthead(page, width) {
     await page.goto(base + '/#/' + route)
     await brand.waitFor()
     await page.evaluate(() => document.fonts.ready)
+    const current = page.locator('.a-nav a[aria-current="page"]')
+    assert.equal(await current.getAttribute('href'), '#/' + route)
+    assert.equal(await page.title(), 'GLP-1 Start Desk · ' + await current.innerText())
+    for (const link of await page.locator('.a-mast a').all()) {
+      const rect = await link.boundingBox()
+      assert.ok(rect.width >= 44 && rect.height >= 44, 'Masthead touch target')
+    }
     const mast = page.locator('.a-mast-in')
     assert.equal(await mast.locator(':scope > *').count(), 2, 'Masthead contains only the brand and navigation')
     assert.doesNotMatch(await mast.innerText(), /store\s*#?\s*\d+|synthetic patients|\b20\d\d\b/i)
