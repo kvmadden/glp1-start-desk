@@ -5,6 +5,7 @@ import Plans from './ui/Plans.jsx';
 import Pilot from './ui/Pilot.jsx';
 import { setToday } from './ui/format.js';
 import { TABS } from './ui/deskState.js';
+import { useDanaHandoff } from './ui/danaHandoff.js';
 import data from './data/desk.json';
 
 setToday(data.store.today);
@@ -29,6 +30,7 @@ function Masthead({ tab }) {
 }
 
 export default function App() {
+  const handoff = useDanaHandoff(data);
   const [{ tab, patient }, setRoute] = useState(readRoute());
   useEffect(() => {
     const on = () => { setRoute(readRoute()); window.scrollTo(0, 0); };
@@ -46,7 +48,7 @@ export default function App() {
       <Masthead tab={tab} />
       <main key={tab}>
         {tab === 'why' && <Insight data={data} go={go} />}
-        {tab === 'desk' && <Today data={data} initial={patient} />}
+        {tab === 'desk' && <Today data={data} initial={patient} handoff={handoff} />}
         {tab === 'plans' && <div className="a-carry"><Plans /></div>}
         {tab === 'pilot' && <div className="a-carry"><Pilot /></div>}
       </main>

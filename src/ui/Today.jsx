@@ -4,8 +4,40 @@ import { Ladder, MiniLadder, Cite, useNarrow } from './bits.jsx';
 import { dateLabel, COVERAGE, USE, PRIORITY } from './format.js';
 import { BARRIERS, DANA_ID, useDesk, detailOf, headline, isPhone } from './deskState.js';
 
+function FaxHandoff({ p, handoff, heading }) {
+  const entry = handoff.entry;
+  const fill = p.fills.at(-1);
+  const localTime = new Date(entry.enteredAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+  const encounterDate = new Date(entry.encounterDate + 'T00:00:00Z').toLocaleDateString('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
+  const approved = p.pa?.through >= 0 && p.pa.strengths.includes(p.analysis.next);
+  return (
+    <section className="a-block a-handoff" aria-labelledby="fax-handoff">
+      <header><h3 ref={heading} tabIndex={-1} id="fax-handoff">Fax handoff</h3><span>Staff record · {entry.caseId}</span></header>
+      <p role="status"><strong>Prescriber fax logged.</strong> The next-shift pharmacist checks for a reply by <strong>{dateLabel(entry.checkDay)}</strong>, before the estimated {dateLabel(entry.runoutDay)} runout.</p>
+      <dl className="a-chart-notes">
+        <div><dt>Encounter</dt><dd>{encounterDate} · {entry.role} {entry.staffId} (fictional)</dd></div>
+        <div><dt>Demo entry</dt><dd><time dateTime={entry.enteredAt}>{localTime}</time> local time. The pharmacist marked this fax as sent.</dd></div>
+        <div><dt>{entry.channel} to</dt><dd>{entry.recipient}</dd></div>
+        <div><dt>Question sent</dt><dd>{entry.question}</dd></div>
+        <div><dt>Patient contact</dt><dd>No counseling or patient response recorded for this outreach.</dd></div>
+      </dl>
+      <p className="a-note">{handoff.savedInTab ? 'Reopen Dana in this tab to read the same entry.' : 'Storage is unavailable. This entry lasts until you reload or close the page.'}</p>
+      <details className="a-method">
+        <summary>What still needs verification?</summary>
+        <dl className="a-chart-notes">
+          <div><dt>Reply and order</dt><dd>Awaiting a reply. Document who responded, when and which dose they chose. Check for a signed prescription for the chosen dose.</dd></div>
+          <div><dt>Plan approval</dt><dd>{approved ? `The example prior authorization includes ${p.analysis.next} mg.` : 'Check the plan’s authorization for the next strength.'} The next-strength prescription is still missing.</dd></div>
+          <div><dt>Dispensing</dt><dd>The last dispensing record shows {dateLabel(fill.day)}, {fill.strength} mg for {fill.ds} days. Check the next dated fill and days supplied.</dd></div>
+          <div><dt>Pickup</dt><dd>Unconfirmed. A paid claim documents billing. Confirm collection from the pharmacy pickup record.</dd></div>
+        </dl>
+      </details>
+    </section>
+  );
+}
+
 function Detail({ p, data, desk, focused = false }) {
   const back = useRef(null);
+  const receiptHeading = useRef(null);
   const phone = useNarrow();
   const dialog = useRef(null);
   const modal = phone && !focused;
@@ -24,21 +56,28 @@ function Detail({ p, data, desk, focused = false }) {
   }, [desk.sheet, modal]);
   const d = detailOf(p, data, desk.done);
   const a = d.a;
+  const isDana = p.id === DANA_ID;
+  const recorded = isDana && desk.handoff.entry;
+  function mark() {
+    desk.markDone(p.id);
+    if (isDana) requestAnimationFrame(() => receiptHeading.current?.focus());
+  }
   return (
     <Frame ref={modal ? dialog : undefined} className={focused ? 'a-detail a-encounter' : 'a-detail'} aria-labelledby="patient-action" onCancel={modal ? (e) => { e.preventDefault(); desk.close(); } : undefined}>
       {focused ? <header className="a-encounter-head">
         <p className="a-case-label">Fictional patient · {COVERAGE[p.coverage]}</p>
         <h1 className="a-dtitle" id="patient-action">{d.isDone ? 'Check the prescriber’s reply for Dana' : 'Ask Dana’s prescriber which dose to fill'}</h1>
         <p className="a-stand">Dana’s last fill suggests <strong>{a.nextFillDay} days of {d.prod.brand} left.</strong> No prescription is on file for the next strength.</p>
-        <p className="a-note">An employer could fund this work to prevent refill gaps. <a href="#/pilot">The proposed pilot would compare it with usual care.</a></p>
+        <p className="a-note">{recorded ? 'The employer would see aggregate outreach counts, spending and week-24 results.' : 'An employer could fund this work to prevent refill gaps.'} <a href="#/pilot">{recorded ? 'See how the pilot compares outcomes with usual care.' : 'The proposed pilot would compare it with usual care.'}</a></p>
       </header> : <>
         <button ref={back} className="a-back" onClick={desk.close}>← Back to work list</button>
         <p className="a-who"><span className="a-case-label">Synthetic patient</span><strong>{p.name}</strong>, age {p.age}. {p.uses.map((u) => USE[u]).join(', ')}. {COVERAGE[p.coverage]}. {p.prescriber.name}, {p.prescriber.practice}</p>
         <p className={`a-kicker ${d.k.tone}`}>{d.k.label}{d.when ? `, ${d.when.toLowerCase()}` : ''}</p>
-        <h2 className="a-dtitle" id="patient-action">{a.action.title}</h2>
+        <h2 className="a-dtitle" id="patient-action">{recorded ? 'Check the prescriber’s reply for Dana' : a.action.title}</h2>
         <p className="a-stand">{a.action.why}</p>
       </>}
-      {d.fax && (
+      {recorded && <FaxHandoff p={p} handoff={desk.handoff} heading={receiptHeading} />}
+      {d.fax && !recorded && (
         <div className="a-faxwrap">
           <div className={d.isDone ? 'a-fax gone' : 'a-fax'}>
             <div className="a-faxtop"><span>FAX</span><span>Page 1 of 1</span></div>
@@ -62,12 +101,12 @@ function Detail({ p, data, desk, focused = false }) {
       )}
       {d.quiet && <p className="a-note">{d.quiet}</p>}
       <div className="a-act">
-        {a.action.kind !== 'none' && (d.isDone ? <div role="status">
+        {!recorded && a.action.kind !== 'none' && (d.isDone ? <div role="status">
           <span className="a-done">✓ {d.fax ? 'Fax sent' : 'Done'} at {d.doneAt}</span>
           {d.fax && <p className="a-note">{['step', 'renew'].includes(a.action.type)
             ? 'Check the prescriber’s reply, then the dispensing record to see whether the next prescription was filled.'
             : 'Check for the prescriber’s reply.'}</p>}
-        </div> : <button className="a-btn" onClick={() => desk.markDone(p.id)}>{d.verb}</button>)}
+        </div> : <button className="a-btn" onClick={mark}>{d.verb}</button>)}
         <span className="a-note"><Cite c={d.cite} /></span>
       </div>
       {focused && <a className="a-all-patients" href="#/desk">Open the full work list</a>}
@@ -134,9 +173,9 @@ function RetailChart({ desk, narrow }) {
   );
 }
 
-export default function Today({ data, initial }) {
+export default function Today({ data, initial, handoff }) {
   const focused = initial === DANA_ID;
-  const desk = useDesk(data, focused ? null : initial);
+  const desk = useDesk(data, focused ? null : initial, handoff);
   const total = desk.all.length;
   const narrow = useNarrow();
   const priorityNote = 'Handle safety holds first, then work by deadline on issues that could interrupt the next fill.';
@@ -202,7 +241,7 @@ export default function Today({ data, initial }) {
                           {a.action.by != null && <span className={`a-due ${a.priority}`}>{desk.done[x.id] ? loggedAction : deadline}</span>}
                         </span>
                         <span className="a-rowmeta"><MiniLadder steps={prod.steps} current={a.current} next={a.next} target={x.target} />{prod.brand} {a.current}&nbsp;mg, week {a.week}</span>
-                        <span className="a-rowact">{a.action.title}</span>
+                        <span className="a-rowact">{x.id === DANA_ID && handoff.entry ? `Check for a reply by ${dateLabel(handoff.entry.checkDay)}` : a.action.title}</span>
                       </button>
                     </li>
                   );

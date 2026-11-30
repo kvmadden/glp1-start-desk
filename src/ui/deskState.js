@@ -3,9 +3,10 @@ import { useState } from 'react';
 import { BREAKS, breakOf, EFFECT_LABEL, FLAGS } from '../engine/desk.js';
 import { script } from './content.js';
 import { dateLabel, dayName, KIND, PRIORITY } from './format.js';
+import { DANA_ID } from './danaHandoff.js';
 
+export { DANA_ID };
 export const isPhone = () => window.matchMedia('(max-width: 760px)').matches;
-export const DANA_ID = 'G-301';
 export const DANA_REQUEST = `#/desk?p=${DANA_ID}`;
 
 // Each patient's next break and the day it hits.
@@ -50,10 +51,15 @@ export function retailView(patients, timing, barrier) {
 }
 
 // The work list's state: filters, selection, done marks and the phone sheet.
-export function useDesk(data, initial) {
+export function useDesk(data, initial, handoff) {
   const [filter, setFilter] = useState('all');
   const [barrier, setBarrier] = useState('all');
-  const [done, setDone] = useState({});
+  const [localDone, setDone] = useState({});
+  const done = handoff.entry ? { ...localDone, [DANA_ID]: handoff.entry.enteredAt } : localDone;
+  function markDone(id) {
+    if (id === DANA_ID) handoff.record();
+    else setDone((prior) => ({ ...prior, [id]: now() }));
+  }
   const all = data.order.map((id) => data.patients[id]);
   const view = retailView(all, filter, barrier);
   const groups = PRIORITY.map((g) => ({ ...g, rows: view.visible.filter((x) => x.analysis.priority === g.key) })).filter((g) => g.rows.length);
@@ -62,7 +68,7 @@ export function useDesk(data, initial) {
   const [sheet, setSheet] = useState(!!(initial && data.patients[initial]));
   const left = all.filter((x) => x.analysis.priority === 'now' && !done[x.id]).length;
   const open = (id) => { setSelected(id); setSheet(true); };
-  return { all, view, groups, filter, setFilter, barrier, setBarrier, done, markDone: (id) => setDone((prior) => ({ ...prior, [id]: now() })), sel: p?.id, open, sheet, close: () => setSheet(false), left, p };
+  return { all, view, groups, filter, setFilter, barrier, setBarrier, done, handoff, markDone, sel: p?.id, open, sheet, close: () => setSheet(false), left, p };
 }
 
 export const headline = (left) => (left ? `${left} ${left === 1 ? 'patient needs' : 'patients need'} a call or fax today` : 'Today’s calls and faxes are logged');
