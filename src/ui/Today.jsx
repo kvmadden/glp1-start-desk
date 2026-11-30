@@ -2,13 +2,14 @@
 import React, { useEffect, useRef } from 'react';
 import { Ladder, MiniLadder, Cite, useNarrow } from './bits.jsx';
 import { dateLabel, COVERAGE, USE, PRIORITY } from './format.js';
-import { BARRIERS, useDesk, detailOf, headline, isPhone } from './deskState.js';
+import { BARRIERS, DANA_ID, useDesk, detailOf, headline, isPhone } from './deskState.js';
 
-function Detail({ p, data, desk }) {
+function Detail({ p, data, desk, focused = false }) {
   const back = useRef(null);
   const phone = useNarrow();
   const dialog = useRef(null);
-  const Frame = phone ? 'dialog' : 'article';
+  const modal = phone && !focused;
+  const Frame = modal ? 'dialog' : 'article';
   useEffect(() => {
     const sheet = dialog.current;
     if (!sheet || !desk.sheet) return;
@@ -20,16 +21,23 @@ function Detail({ p, data, desk }) {
       sheet.close();
       document.body.style.overflow = previous;
     };
-  }, [desk.sheet, phone]);
+  }, [desk.sheet, modal]);
   const d = detailOf(p, data, desk.done);
   const a = d.a;
   return (
-    <Frame ref={phone ? dialog : undefined} className={desk.sheet ? 'a-detail open' : 'a-detail'} aria-labelledby="patient-action" onCancel={phone ? (e) => { e.preventDefault(); desk.close(); } : undefined}>
-      <button ref={back} className="a-back" onClick={desk.close}>← Back to work list</button>
-      <p className="a-who"><span className="a-case-label">Synthetic patient</span><strong>{p.name}</strong>, age {p.age}. {p.uses.map((u) => USE[u]).join(', ')}. {COVERAGE[p.coverage]}. {p.prescriber.name}, {p.prescriber.practice}</p>
-      <p className={`a-kicker ${d.k.tone}`}>{d.k.label}{d.when ? `, ${d.when.toLowerCase()}` : ''}</p>
-      <h2 className="a-dtitle" id="patient-action">{a.action.title}</h2>
-      <p className="a-stand">{a.action.why}</p>
+    <Frame ref={modal ? dialog : undefined} className={focused ? 'a-detail a-encounter' : 'a-detail'} aria-labelledby="patient-action" onCancel={modal ? (e) => { e.preventDefault(); desk.close(); } : undefined}>
+      {focused ? <header className="a-encounter-head">
+        <p className="a-case-label">Fictional patient · {COVERAGE[p.coverage]}</p>
+        <h1 className="a-dtitle" id="patient-action">{d.isDone ? 'Check the prescriber’s reply for Dana' : 'Ask Dana’s prescriber which dose to fill'}</h1>
+        <p className="a-stand">Dana’s last fill suggests <strong>{a.nextFillDay} days of {d.prod.brand} left.</strong> No prescription is on file for the next strength.</p>
+        <p className="a-note">An employer could fund this work to prevent refill gaps. <a href="#/pilot">The proposed pilot would compare it with usual care.</a></p>
+      </header> : <>
+        <button ref={back} className="a-back" onClick={desk.close}>← Back to work list</button>
+        <p className="a-who"><span className="a-case-label">Synthetic patient</span><strong>{p.name}</strong>, age {p.age}. {p.uses.map((u) => USE[u]).join(', ')}. {COVERAGE[p.coverage]}. {p.prescriber.name}, {p.prescriber.practice}</p>
+        <p className={`a-kicker ${d.k.tone}`}>{d.k.label}{d.when ? `, ${d.when.toLowerCase()}` : ''}</p>
+        <h2 className="a-dtitle" id="patient-action">{a.action.title}</h2>
+        <p className="a-stand">{a.action.why}</p>
+      </>}
       {d.fax && (
         <div className="a-faxwrap">
           <div className={d.isDone ? 'a-fax gone' : 'a-fax'}>
@@ -62,6 +70,7 @@ function Detail({ p, data, desk }) {
         </div> : <button className="a-btn" onClick={() => desk.markDone(p.id)}>{d.verb}</button>)}
         <span className="a-note"><Cite c={d.cite} /></span>
       </div>
+      {focused && <a className="a-all-patients" href="#/desk">Open the full work list</a>}
       <section className="a-block">
         <header><h3>{d.prod.brand}, week {a.week} of 12</h3><span>{a.coverage.covered} of {a.coverage.elapsed} days covered</span></header>
         <Ladder p={p} product={d.prod} a={a} held={d.ladderHeld} />
@@ -126,7 +135,8 @@ function RetailChart({ desk, narrow }) {
 }
 
 export default function Today({ data, initial }) {
-  const desk = useDesk(data, initial);
+  const focused = initial === DANA_ID;
+  const desk = useDesk(data, focused ? null : initial);
   const total = desk.all.length;
   const narrow = useNarrow();
   const priorityNote = 'Handle safety holds first, then work by deadline on issues that could interrupt the next fill.';
@@ -144,6 +154,7 @@ export default function Today({ data, initial }) {
     desk.close();
     requestAnimationFrame(() => (lastRow.current || document.querySelector('.a-row.on'))?.focus({ preventScroll: true }));
   };
+  if (focused) return <Detail p={data.patients[DANA_ID]} data={data} desk={desk} focused />;
   return (
     <div className="a-desk">
       <header className="a-deskhead">
