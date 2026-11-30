@@ -86,8 +86,8 @@ describe('the proposed continuation bar', () => {
   });
   it('does not conflate the Medicare alternative and employer cohort', () => {
     expect(MEDICARE.extraAdherent).toBe(15);
-    expect(MEDICARE.totalCost).toBe(50625);
-    expect(MEDICARE.costPerAdherentWithDrug * MEDICARE.extraAdherent).toBe(MEDICARE.totalCost);
+    expect(MEDICARE.measureDenominator).toBe(25000);
+    expect(MEDICARE.d08Points).toBe(100 * MEDICARE.extraAdherent / MEDICARE.measureDenominator);
   });
 });
 
@@ -103,6 +103,10 @@ describe('rendered employer and test explanations', () => {
     expect(anchor.unit).toBe('reported monthly program cost');
     expect(anchor.unit).not.toMatch(/per employee|per participant/);
     expect(anchor.text).toContain('different service and billing base');
+  });
+  it('states the basis of the proposal and its limits at the point of use', () => {
+    for (const s of ['How the proposal is priced', '$6,829', '25,000', 'two fills on different dates', 'private-industry average', '29,234 distinct', 'no contract-specific bonus estimate']) expect(plans, s).toContain(s);
+    expect(plans).not.toContain('0.177');
   });
   it('keeps timing, missingness and contract gates next to the effect bar', () => {
     for (const s of ['Week-24 outcome', '1,380 eligible', '1,104 enrolled', '3,312 paid months', 'including refusals', 'adverse missingness', 'at least six points', '50.0%', '80.1%', '78.4%', '$150 per eligible', '10% higher labor', 'month 16', 'month 17', 'month 23', 'clinically validated']) expect(pilot, s).toContain(s);

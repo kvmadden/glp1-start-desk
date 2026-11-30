@@ -85,7 +85,7 @@ export default function Pilot() {
           <li><span className="tick-mark" aria-hidden="true">✓</span><span>Month 4 setup, months 5 to 10 enroll, month 16 claims decision. Release {CASH.waveStores} stores for new starts in month {CASH.waveMonth}, then recheck before adding 400 in month {CASH.scaleMonth}</span></li>
           <li><span className="tick-mark" aria-hidden="true">✓</span><span>Rollout assumes five paid starts per store per month, or 6.25 eligible at 80% take-up. That exceeds the test's five eligible. Sign at least 7,500 eligible starts a year for 100 stores and 37,500 for 500, then enforce paid-start commitments</span></li>
         </ul>
-        <p className="a-note">The synthetic desk illustrates the first 12 weeks. The proposed outcome is at week 24, using product-specific maintenance rules. Neither the desk nor this planning arithmetic has been clinically validated.</p>
+        <p className="a-note">The six-point threshold is a proposed minimum effect for expanding the service. Week 24 allows time after the initial 12 weeks of support to check whether maintenance and refill continuity last. The 30-day gap and wait-time limits are proposed design choices to agree with the buyer and participating pharmacies before enrollment. The synthetic desk illustrates the first 12 weeks. The proposed outcome is at week 24, using product-specific maintenance rules. Neither the desk nor this planning arithmetic has been clinically validated.</p>
       </section>
     </div>
   );
