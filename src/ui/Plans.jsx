@@ -1,3 +1,4 @@
+import { StatementLink } from './EmployerStatement.jsx';
 import React, { useState } from 'react';
 import { DANA_REQUEST } from './deskState.js';
 import { STOP_STUDY } from '../engine/sources.js';
@@ -152,6 +153,7 @@ export default function Plans() {
         <h1>Would 12 weeks of <span className="hl">pharmacist follow-up</span> earn renewal?</h1>
         <p className="lede">A self-insured employer that already covers GLP-1s for weight could pay pharmacies to follow up with members starting treatment. In one fictional case, the pharmacist faxes the prescriber about <a href={DANA_REQUEST}>Dana’s missing prescription</a> before her refill is due.</p>
         <p>The <a href="#/pilot">proposed pilot</a> would compare follow-up with usual care across all eligible starts. To renew, the share on a maintenance dose at week 24 with no supply gap over 30 days must be at least {LIFT.pilotTarget} percentage points higher with follow-up. Signed terms must fit the employer’s spend cap, and safety and pharmacy finances must pass review.</p>
+        <StatementLink />
         <div className="calcout">
           <div><span className="big mono">{money0(TARGET)}</span><span className="sub">proposed price per paid month, with three months per enrollee</span></div>
           <div><span className="big mono">{money0(PLAN_AT_TARGET.cashToDecision)}</span><span className="sub">separate net test commitment if step 1 passes, about {money0(COHORT.grossCost)} gross before fees</span></div>

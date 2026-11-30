@@ -1,3 +1,4 @@
+import { StatementLink } from './EmployerStatement.jsx';
 import React from 'react';
 import { CASH, COHORT, MINUTES, PILOT, PLAN_AT_TARGET, REPLAY, TARGET, power } from '../engine/employerCase.js';
 
@@ -47,6 +48,7 @@ export default function Pilot() {
         <p className="eyebrow">Proposed test, no outcome evidence yet</p>
         <h1>Start with a baseline replay. <span className="hl">Fund the test separately.</span></h1>
         <p className="lede">Reserve {REPLAY.hours} hours within the existing budget, about {money(REPLAY.budget)} at the loaded pharmacist rate. Finance checks the staffing mix. The replay can stop the idea before a {money(PLAN_AT_TARGET.cashToDecision)} net test commitment.</p>
+        <StatementLink />
       </section>
       <section className="step1" aria-label="Step 1">
         <div className="s1head">

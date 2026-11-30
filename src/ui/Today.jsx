@@ -1,4 +1,5 @@
 // Today's work list: every patient in their first 12 weeks, and one patient's next action.
+import { StatementLink } from './EmployerStatement.jsx';
 import React, { useEffect, useRef } from 'react';
 import { Ladder, MiniLadder, Cite, useNarrow } from './bits.jsx';
 import { dateLabel, COVERAGE, USE, PRIORITY } from './format.js';
@@ -109,6 +110,7 @@ function Detail({ p, data, desk, focused = false }) {
         </div> : <button className="a-btn" onClick={mark}>{d.verb}</button>)}
         <span className="a-note"><Cite c={d.cite} /></span>
       </div>
+      {isDana && <div><StatementLink /></div>}
       {focused && <a className="a-all-patients" href="#/desk">Open the full work list</a>}
       <section className="a-block">
         <header><h3>{d.prod.brand}, week {a.week} of 12</h3><span>{a.coverage.covered} of {a.coverage.elapsed} days covered</span></header>
