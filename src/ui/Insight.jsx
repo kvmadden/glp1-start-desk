@@ -208,7 +208,7 @@ export default function Insight({ data, go }) {
         <WhoSees />
       </section>
       <section className="a-chapter a-close">
-        <h2>So the desk turns each break into one action, dated before it hits.</h2>
+        <h2>The desk gives each flagged issue a next action and a due date.</h2>
         <div className="a-ctas">
           <button className="a-btn" onClick={() => go('desk')}>Open today's work list</button>
           <button className="a-link" onClick={() => go('plans')}>What an employer would pay for →</button>
