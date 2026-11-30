@@ -3,7 +3,7 @@ import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'reac
 import { REASONS, REASONS_SOURCE, SEES, SEES_NOTE, WHO } from './content.js';
 import { useNarrow, useFinePointer } from './bits.jsx';
 import { dateLabel } from './format.js';
-import { breakPoints, BREAK_LANES, timelineTiming } from './deskState.js';
+import { breakPoints, BREAK_LANES, DANA_REQUEST, timelineTiming } from './deskState.js';
 
 // Chart 1: why people stop, annotated in place.
 function ReasonsChart() {
@@ -272,7 +272,9 @@ export default function Insight({ data, go }) {
         <div className="a-leadtext">
           <p className="a-kicker">The first 12 weeks</p>
           <h1>Could pharmacist follow-up <em>prevent a missed GLP-1 refill?</em></h1>
-          <p className="a-stand">The <a href="#/desk">fictional work list</a> shows a service an employer could buy. When the next dose needs a new prescription, the pharmacist contacts the prescriber before the current supply runs out.</p>
+          <p className="a-stand">A self-insured employer that covers GLP-1s for weight could pay pharmacies for three months of follow-up to catch and resolve refill problems.</p>
+          <p className="a-stand">In Dana’s fictional case, the next strength has no prescription on file. Her pharmacist faxes the prescriber for a dose decision, then checks the reply and whether the next prescription was filled.</p>
+          <a className="a-btn" href={DANA_REQUEST}>Open Dana’s refill request</a>
           <p className="a-note">Before renewing, the employer would compare the service with usual care. The <a href="#/pilot">proposed pilot</a> checks who is on a maintenance dose at week 24 with no supply gap over 30 days.</p>
         </div>
         <ReasonsChart />

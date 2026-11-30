@@ -5,6 +5,8 @@ import { script } from './content.js';
 import { dateLabel, dayName, KIND, PRIORITY } from './format.js';
 
 export const isPhone = () => window.matchMedia('(max-width: 760px)').matches;
+export const DANA_ID = 'G-301';
+export const DANA_REQUEST = `#/desk?p=${DANA_ID}`;
 
 // Each patient's next break and the day it hits.
 export function breakPoints(data) {

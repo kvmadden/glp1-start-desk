@@ -34,9 +34,43 @@ async function checkMasthead(page, width) {
   }
 }
 
+async function checkDanaOpening(page, width, height) {
+  await page.setViewportSize({ width, height })
+  await page.goto(base + '/')
+  const request = page.locator('.a-lead').getByRole('link', { name: 'Open Dana’s refill request', exact: true })
+  await request.waitFor()
+  assert.equal(await request.getAttribute('href'), '#/desk?p=G-301')
+  const colors = await request.evaluate(el => [getComputedStyle(el).color, getComputedStyle(el).backgroundColor])
+  assert.notEqual(colors[0], colors[1], 'The opening link label is visible on its background')
+  const box = await request.boundingBox()
+  assert.ok(box.height >= 44 && box.y + box.height <= height)
+  await request.focus()
+  await page.keyboard.press('Enter')
+  await page.waitForURL(/#\/desk\?p=G-301$/)
+  const encounter = page.getByRole('article')
+  await encounter.waitFor()
+  assert.equal(await encounter.getByRole('heading', { level: 1 }).innerText(), 'Ask Dana’s prescriber which dose to fill')
+  assert.equal(await page.locator('.a-row').count(), 0, 'The direct encounter shows one patient')
+  assert.match(await encounter.locator('.a-stand').innerText(), /2 days of Wegovy left/)
+  const pilot = encounter.getByRole('link', { name: /compare it with usual care/ })
+  assert.equal(await pilot.getAttribute('href'), '#/pilot')
+  const mark = encounter.getByRole('button', { name: 'Mark fax as sent' })
+  const bounds = await mark.boundingBox()
+  assert.ok(bounds.y >= 0 && bounds.y + bounds.height <= height, 'Mark fax as sent is visible at entry')
+  await mark.click()
+  assert.equal(await encounter.getByRole('heading', { level: 1 }).innerText(), 'Check the prescriber’s reply for Dana')
+  assert.match(await encounter.getByRole('status').innerText(), /prescriber’s reply, then the dispensing record/)
+  await encounter.getByRole('link', { name: 'Open the full work list' }).click()
+  await page.waitForURL(/#\/desk$/)
+  assert.equal(await page.getByRole('button', { name: /Dana Archer/ }).locator('.a-due').innerText(), 'fax sent')
+  assert.ok(await page.locator('.a-row').count() > 1)
+}
+
 async function checkFax(page) {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto(base + '/#/desk?p=G-301')
+  await page.goto(base + '/')
+  await page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name: 'Work list' }).click()
+  await page.getByRole('button', { name: /Dana Archer/ }).click()
   const detail = page.getByRole('dialog')
   await detail.waitFor()
   for (const media of ['screen', 'print']) {
@@ -147,6 +181,7 @@ async function checkTimeline(page) {
     page.setDefaultTimeout(5000)
     for (const [name, run] of [
       ...[320,390,430,760,761,768,844,1024,1440].map(w => [`Masthead at ${w}px`, () => checkMasthead(page,w)]),
+      ...[[1440,900],[430,932],[390,844]].map(([w,h]) => [`One-click Dana encounter at ${w}px`, () => checkDanaOpening(page,w,h)]),
       ['Synthetic fax in screen and print', () => checkFax(page)],
       ['Timeline hover and keyboard', () => checkTimeline(page)],
       ['Narrow chart notes and dated work items', () => checkChartNotes(page)],

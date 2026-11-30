@@ -213,6 +213,7 @@ html, body { background: #ffffff; }
 .a-insight { max-width: 1320px; margin: 0 auto; padding: 0 32px; }
 .a-lead { display: grid; grid-template-columns: 5fr 7fr; gap: 64px; align-items: start; padding: 48px 0; border-bottom: 1px solid var(--rule); }
 .a-lead h1 { font-size: 60px; line-height: 1.04; margin: 0 0 24px; letter-spacing: -0.02em; }
+.a-lead a.a-btn { display: inline-flex; align-items: center; color: var(--surface); text-decoration: none; }
 .a-fig { margin: 0; }
 .a-figtitle { font-family: var(--sans); font-size: 15px; font-weight: 600; margin-bottom: 16px; padding-top: 12px; border-top: 4px solid var(--ink); }
 .a-reasons, .a-strip { width: 100%; height: auto; display: block; overflow: visible; }
@@ -322,6 +323,11 @@ html, body { background: #ffffff; }
 .a-rowact { font-family: var(--serif); font-size: 16px; line-height: 1.35; }
 
 .a-detail { padding-top: 32px; min-width: 0; }
+.a-detail.a-encounter { display: block; max-width: 800px; margin: 0 auto; padding: 32px 16px 48px; }
+.a-encounter-head .a-case-label { margin: 0 0 8px; }
+.a-encounter-head .a-stand { margin-bottom: 8px; }
+.a-encounter .a-act { margin-bottom: 8px; }
+.a-all-patients { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 24px; }
 .a-back { display: none; }
 .a-who { font-size: 14px; color: var(--mute); margin: 0 0 24px; padding-bottom: 12px; border-bottom: 1px solid var(--hair); }
 .a-case-label { display: block; margin-bottom: 4px; color: var(--mute); font: 600 12px var(--sans); letter-spacing: 0.04em; text-transform: uppercase; }
@@ -456,6 +462,10 @@ html, body { background: #ffffff; }
   .a-detail::backdrop { background: var(--surface); }
   .a-back { display: inline-flex; align-items: center; background: none; border: 0; font: 500 15px var(--sans); min-height: 44px; padding: 0; margin-bottom: 8px; cursor: pointer; }
   .a-dtitle { font-size: 30px; }
+  .a-detail.a-encounter { padding-top: 16px; }
+  .a-encounter .a-faxwrap { margin: 16px 0 0; }
+  .a-encounter .a-faxtop { margin-bottom: 8px; }
+  .a-encounter .a-fax dl { grid-template-columns: 4ch 1fr; column-gap: 12px; margin-bottom: 12px; }
   .a-fax { padding: 16px; font-size: 13px; }
   .a-two { grid-template-columns: 1fr; gap: 0; }
   .a-say li { font-size: 17px; }
