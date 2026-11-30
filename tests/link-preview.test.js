@@ -11,9 +11,21 @@ describe('the link preview served before the app loads', () => {
     expect(meta('og:url')).toBe(canonical);
     expect(meta('og:title')).toBe(html.match(/<title>([^<]+)<\/title>/)?.[1]);
     expect(meta('twitter:title')).toBe(meta('og:title'));
-    expect(meta('description')).toMatch(/synthetic cases/);
+    expect(meta('description')).toMatch(/32 synthetic patients/);
     expect(meta('twitter:description')).toBe(meta('description'));
     expect(meta('og:description')).toBe(meta('description'));
+  });
+
+  it('provides distinct small icon sizes and a mobile home screen icon', () => {
+    expect(html).toContain('href="/favicon.ico"');
+    expect(html).toContain('href="/pen.svg"');
+    const ico = readFileSync(new URL('../public/favicon.ico', import.meta.url));
+    expect(ico.readUInt16LE(2)).toBe(1);
+    const sizes = Array.from({ length: ico.readUInt16LE(4) }, (_, i) => [ico[6 + i * 16], ico[7 + i * 16]]);
+    expect(sizes).toEqual([[16, 16], [32, 32]]);
+    const touchPath = html.match(/<link rel="apple-touch-icon"[^>]*href="([^"]+)"/)[1];
+    const touch = readFileSync(new URL(`../public${touchPath}`, import.meta.url));
+    expect([touch.readUInt32BE(16), touch.readUInt32BE(20)]).toEqual([180, 180]);
   });
 
   it('serves the same descriptive PNG for Open Graph and large Twitter cards', () => {

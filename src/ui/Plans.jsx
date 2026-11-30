@@ -89,14 +89,17 @@ function Calculator() {
         <p><strong>Pharmacy cash.</strong> The 36-month example includes {money0(CASH.setup)} for setup and monthly central staffing of {money0(CASH.pilotCentralMonthly)}, {money0(CASH.waveCentralMonthly)} and {money0(CASH.scaleCentralMonthly)} as the pilot grows to {CASH.waveStores} and then {CASH.scaleStores} stores. It discounts monthly cash at {100 * CASH.annualDiscount}% annually divided by 12. Replace these budgets, volumes and discount rate with finance estimates and signed terms.</p>
       </details>
       <div className="calcgrid">
-        <div className="seg" role="radiogroup" aria-label="Price per paid service month">
-          {PRICES.map((p) => (
-            <label key={p.key} className={price === p.value ? 'segbtn on' : 'segbtn'}>
-              <input type="radio" name="monthly-fee" checked={price === p.value} onChange={() => setPrice(p.value)} />
-              {money2(p.value)} {p.label}
-            </label>
-          ))}
-        </div>
+        <fieldset className="a-choice" role="radiogroup">
+          <legend>Price per paid service month</legend>
+          <div className="seg">
+            {PRICES.map((p) => (
+              <label key={p.key} className={price === p.value ? 'segbtn on' : 'segbtn'}>
+                <input type="radio" name="monthly-fee" checked={price === p.value} onChange={() => setPrice(p.value)} />
+                {money2(p.value)} {p.label}
+              </label>
+            ))}
+          </div>
+        </fieldset>
         <label>Lift in week-24 maintenance without a gap over 30 days, across all eligible starts, in points
           <span className="inrow"><input type="range" min="0" max={LIFT.ceiling} step="0.5" value={lift} onChange={(e) => setLift(+e.target.value)} /><b className="mono">{lift}</b></span>
         </label>

@@ -35,6 +35,11 @@ export default function App() {
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
   }, []);
+  useEffect(() => {
+    const brand = document.querySelector('meta[property="og:title"]').content;
+    document.title = `${brand} · ${TABS.find((section) => section.key === tab).label}`;
+  }, [tab]);
+
   const go = (t, p) => { window.location.hash = `/${t}${p ? `?p=${p}` : ''}`; };
   return (
     <div className="app">
