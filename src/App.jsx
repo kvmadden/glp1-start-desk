@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import Today from './ui/Today.jsx';
 import Insight from './ui/Insight.jsx';
 import Plans from './ui/Plans.jsx';
+import EmployerStatement from './ui/EmployerStatement.jsx';
 import Pilot from './ui/Pilot.jsx';
 import { setToday } from './ui/format.js';
 import { TABS } from './ui/deskState.js';
@@ -13,7 +14,8 @@ setToday(data.store.today);
 const readRoute = () => {
   const [t, q] = window.location.hash.replace(/^#\/?/, '').split('?');
   const tab = t === 'today' ? 'desk' : TABS.some((x) => x.key === t) ? t : 'why';
-  return { tab, patient: new URLSearchParams(q || '').get('p') };
+  const params = new URLSearchParams(q);
+  return { tab, patient: params.get('p'), report: tab === 'plans' && params.get('section') === 'report' };
 };
 
 function Masthead({ tab }) {
@@ -31,7 +33,7 @@ function Masthead({ tab }) {
 
 export default function App() {
   const handoff = useDanaHandoff(data);
-  const [{ tab, patient }, setRoute] = useState(readRoute());
+  const [{ tab, patient, report }, setRoute] = useState(readRoute());
   useEffect(() => {
     const on = () => { setRoute(readRoute()); window.scrollTo(0, 0); };
     window.addEventListener('hashchange', on);
@@ -39,8 +41,8 @@ export default function App() {
   }, []);
   useEffect(() => {
     const brand = document.querySelector('meta[property="og:title"]').content;
-    document.title = `${brand} · ${TABS.find((section) => section.key === tab).label}`;
-  }, [tab]);
+    document.title = `${brand} · ${report ? 'Employer service statement' : TABS.find((section) => section.key === tab).label}`;
+  }, [tab, report]);
 
   const go = (t, p) => { window.location.hash = `/${t}${p ? `?p=${p}` : ''}`; };
   return (
@@ -49,7 +51,7 @@ export default function App() {
       <main key={tab}>
         {tab === 'why' && <Insight data={data} go={go} />}
         {tab === 'desk' && <Today data={data} initial={patient} handoff={handoff} />}
-        {tab === 'plans' && <div className="a-carry"><Plans /></div>}
+        {tab === 'plans' && <div className="a-carry">{report ? <EmployerStatement /> : <Plans />}</div>}
         {tab === 'pilot' && <div className="a-carry"><Pilot /></div>}
       </main>
       <footer className="a-foot">

@@ -112,6 +112,35 @@ async function checkFax(page) {
   assert.equal(await page.locator('.a-row.on .a-due').innerText(), 'fax sent')
 }
 
+async function checkEmployerStatement(page) {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.goto(base + '/#/plans')
+  const openStatement = page.getByRole('link', { name: 'See the employer’s statement', exact: true })
+  await openStatement.focus()
+  await page.keyboard.press('Enter')
+  await page.waitForURL(/#\/plans\?section=report$/)
+  const report = page.getByRole('article', { name: 'Employer service statement' })
+  await report.waitFor()
+  const statementText = await report.innerText()
+  assert.match(statementText, /6 member-months × \$30/)
+  assert.equal(await report.locator('.statement-total strong').innerText(), '$180')
+  assert.equal(await report.locator('.statement-activity .statement-marks i').count(), 9)
+  assert.equal(await report.locator('.statement-billing .statement-marks i').count(), 6)
+  assert.match(statementText, /2 requests await a prescriber reply/)
+  const audit = report.locator('summary')
+  await audit.focus()
+  await page.keyboard.press('Enter')
+  assert.match(await report.locator('details[open]').innerText(), /8 roster entries − 1 unenrolled − 1 past month 3 = 6 billable member-months/)
+  assert.equal(await report.locator('a[href*="desk"]').count(), 0)
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  await page.reload()
+  await report.waitFor()
+  assert.equal(await report.innerText(), statementText)
+  await page.goBack()
+  await openStatement.waitFor()
+  assert.equal(await page.getByRole('slider').count(), 1)
+}
+
 async function checkTooltipBox(tip) {
   const box = await tip.evaluate(el => {
     const r = el.getBoundingClientRect()
@@ -203,6 +232,7 @@ async function checkTimeline(page) {
       ...[320,390,430,760,761,768,844,1024,1440].map(w => [`Masthead at ${w}px`, page => checkMasthead(page,w)]),
       ...[[1440,900],[430,932],[390,844]].map(([w,h]) => [`One-click Dana encounter at ${w}px`, page => checkDanaOpening(page,w,h)]),
       ['Synthetic fax in screen and print', checkFax],
+      ['Employer statement and roster reconciliation', checkEmployerStatement],
       ['Timeline hover and keyboard', checkTimeline],
       ['Narrow chart notes and dated work items', checkChartNotes],
     ]) {
