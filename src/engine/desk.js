@@ -227,15 +227,24 @@ function chooseAction(c) {
 const KIND_ORDER = { hold: 0, fax: 1, call: 2, none: 3 };
 export function todayList(analyses, today) {
   return [...analyses].sort((a, b) => {
-    const ua = a.action.by != null && a.action.by <= today ? 0 : 1;
-    const ub = b.action.by != null && b.action.by <= today ? 0 : 1;
-    return ua - ub || KIND_ORDER[a.action.kind] - KIND_ORDER[b.action.kind] || (a.action.by ?? 1e9) - (b.action.by ?? 1e9) || a.id.localeCompare(b.id);
+    const holdA = a.action.kind === 'hold' && mustToday(a, today);
+    const holdB = b.action.kind === 'hold' && mustToday(b, today);
+    if (holdA !== holdB) return holdA ? -1 : 1;
+    if (a.action.by !== b.action.by) return (a.action.by ?? Infinity) - (b.action.by ?? Infinity);
+    return KIND_ORDER[a.action.kind] - KIND_ORDER[b.action.kind] || a.id.localeCompare(b.id);
   });
 }
 
 // On a short-staffed day: only what cannot wait. Everything else shows the day it goes due.
 export function mustToday(a, today) {
   return a.action.kind !== 'none' && a.action.by != null && a.action.by <= today;
+}
+
+export function deskPriority(a, today, weekday) {
+  if (mustToday(a, today)) return 'now';
+  if (a.action.kind === 'none') return 'track';
+  const saturday = today + (6 - weekday);
+  return a.action.by <= saturday ? 'soon' : 'later';
 }
 
 // The break each patient is heading into, and the day it bites. Used by the opening chart.

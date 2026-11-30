@@ -1,11 +1,12 @@
 // Build the desk's data for the app from the synthetic patients. Synthetic data only.
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { buildPatients } from '../src/engine/patients.js';
-import { analyze, todayList, mustToday, WINDOW_WEEKS, FAX_LEAD_DAYS } from '../src/engine/desk.js';
+import { analyze, todayList, mustToday, deskPriority, WINDOW_WEEKS, FAX_LEAD_DAYS } from '../src/engine/desk.js';
 import { PRODUCTS } from '../src/engine/labels.js';
 import { SOURCES } from '../src/engine/sources.js';
 
 const TODAY_ISO = '2026-11-24';
+const weekday = new Date(TODAY_ISO).getUTCDay();
 const root = new URL('..', import.meta.url).pathname;
 const patients = buildPatients(7);
 const byId = new Map(patients.map((p) => [p.id, p]));
@@ -18,8 +19,8 @@ const out = {
   order: list.map((a) => a.id),
   patients: Object.fromEntries(list.map((a) => {
     const p = byId.get(a.id);
-    const priority = mustToday(a, 0) ? 'now' : a.action.kind === 'none' ? 'track' : 'soon';
-    return [a.id, { ...p, tag: undefined, analysis: { ...a, mustToday: mustToday(a, 0), priority } }];
+    const priority = deskPriority(a, 0, weekday);
+    return [a.id, { ...p, tag: undefined, analysis: { ...a, mustToday: priority === 'now', priority } }];
   })),
 };
 // Bundled into the app so the desk opens with no data request.
