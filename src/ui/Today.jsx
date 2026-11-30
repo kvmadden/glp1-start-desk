@@ -1,15 +1,17 @@
 // Today's work list: every patient in their first 12 weeks, and one patient's next action.
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Ladder, MiniLadder, Cite } from './bits.jsx';
 import { dateLabel, COVERAGE, USE, PRIORITY } from './format.js';
-import { useDesk, detailOf, headline, isPhone } from './deskState.js';
+import { BARRIERS, useDesk, detailOf, headline, isPhone } from './deskState.js';
 
 function Detail({ p, data, desk }) {
+  const back = useRef(null);
+  useEffect(() => { if (desk.sheet && isPhone()) back.current?.focus({ preventScroll: true }); }, [desk.sheet, p.id]);
   const d = detailOf(p, data, desk.done);
   const a = d.a;
   return (
     <article className={desk.sheet ? 'a-detail open' : 'a-detail'} aria-live="polite">
-      <button className="a-back" onClick={desk.close}>← All patients</button>
+      <button ref={back} className="a-back" onClick={desk.close}>← Back to work list</button>
       <p className="a-who"><strong>{p.name}</strong>, {p.age}. {p.uses.map((u) => USE[u]).join(', ')}. {COVERAGE[p.coverage]}. {p.prescriber.name}, {p.prescriber.practice}</p>
       <p className={`a-kicker ${d.k.tone}`}>{d.k.label}{d.when ? `, ${d.when.toLowerCase()}` : ''}</p>
       <h2 className="a-dtitle">{a.action.title}</h2>
@@ -63,9 +65,61 @@ function Detail({ p, data, desk }) {
   );
 }
 
+function RetailChart({ desk }) {
+  const { view, barrier, setBarrier } = desk;
+  const selected = BARRIERS.find((issue) => issue.key === barrier);
+  const common = BARRIERS.reduce((best, issue) => view.barriers[issue.key] > view.barriers[best.key] ? issue : best);
+  const count = view.barriers[common.key];
+  const leader = count > 0 && BARRIERS.filter((issue) => view.barriers[issue.key] === count).length === 1 ? common : null;
+  const timing = PRIORITY.find((g) => g.key === desk.filter)?.label;
+  return (
+    <section className="a-retail" aria-labelledby="retail-title">
+      <div className="a-retailintro">
+        <h2 id="retail-title">What could block the next fill?</h2>
+        <p>Patients with each barrier in the synthetic work list{timing ? <> under <strong>{timing}</strong></> : ''}. Select a bar to see their next actions.</p>
+      </div>
+      <div>
+        <div className="a-retailbars" role="group" aria-label="Filter patients by retail barrier">
+          {BARRIERS.map((issue) => {
+            const n = view.barriers[issue.key];
+            const active = barrier === issue.key;
+            const leading = !selected && leader?.key === issue.key;
+            return (
+              <button key={issue.key} type="button" className={`a-retailbar${active ? ' selected' : ''}${leading ? ' leading' : ''}`} aria-pressed={active}
+                aria-label={`${issue.label}, ${n} ${n === 1 ? 'patient' : 'patients'}`} onClick={() => setBarrier(active ? 'all' : issue.key)}>
+                <span className="a-retailname">{issue.label}</span>
+                <span className="a-retailtrack" aria-hidden="true"><i style={{ transform: `scaleX(${n / view.scale})` }} /></span>
+                <strong>{n}</strong>
+              </button>
+            );
+          })}
+        </div>
+        <p className="a-retailcaption" role="status">
+          {selected ? <><strong>{selected.label} selected.</strong> {selected.detail} </> : leader ? <><strong>{leader.label}</strong> is the most common barrier. </> : null}
+          {desk.view.visible.length} of {desk.all.length} patients shown.
+        </p>
+      </div>
+    </section>
+  );
+}
+
 export default function Today({ data, initial }) {
   const desk = useDesk(data, initial);
   const total = desk.all.length;
+  const lastRow = useRef(null);
+  const detailAnchor = useRef(null);
+  const openPatient = (button, id) => {
+    lastRow.current = button;
+    desk.open(id);
+    if (isPhone()) return;
+    const top = detailAnchor.current?.getBoundingClientRect().top;
+    const threshold = document.querySelector('.a-mast')?.getBoundingClientRect().bottom ?? 0;
+    if (top < threshold) detailAnchor.current.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  };
+  const close = () => {
+    desk.close();
+    requestAnimationFrame(() => (lastRow.current || document.querySelector('.a-row.on'))?.focus({ preventScroll: true }));
+  };
   return (
     <div className="a-desk">
       <header className="a-deskhead">
@@ -73,15 +127,18 @@ export default function Today({ data, initial }) {
           <h1>{headline(desk.left)}</h1>
           <p className="a-stand">{total} patients in their first 12 weeks. Holds first, then by the last day each action still works.</p>
         </div>
-        <div className="a-filter" role="radiogroup" aria-label="Show">
-          {[{ key: 'all', label: 'All', n: total }, ...PRIORITY.map((g) => ({ key: g.key, label: g.label, n: desk.counts[g.key] }))].map((f) => (
-            <button key={f.key} role="radio" aria-checked={desk.filter === f.key} disabled={f.n === 0} className={desk.filter === f.key ? 'on' : ''} onClick={() => desk.setFilter(f.key)}>
-              {f.key !== 'all' && <i className={`a-sq ${f.key}`} />}{f.label} <span>{f.n}</span>
-            </button>
+        <div className="a-filter" role="radiogroup" aria-label="Action timing">
+          {[{ key: 'all', label: 'All', n: desk.view.cohortTotal }, ...PRIORITY.map((g) => ({ key: g.key, label: g.label, n: desk.view.deadlines[g.key] }))].map((f) => (
+            <label key={f.key} className={desk.filter === f.key ? 'on' : ''}>
+              <input type="radio" name="timing" checked={desk.filter === f.key} onChange={() => desk.setFilter(f.key)} />
+              {f.key !== 'all' && <i aria-hidden="true" className={`a-sq ${f.key}`} />}{f.label} <span>{f.n}</span>
+            </label>
           ))}
         </div>
       </header>
-      <div className="a-split">
+      <RetailChart desk={desk} />
+      <div ref={detailAnchor} className="a-split">
+        {!desk.p && <div className="a-retail-empty"><h3>No patients match both filters</h3><button className="a-btn" onClick={() => desk.filter === 'all' ? desk.setBarrier('all') : desk.setFilter('all')}>{desk.filter === 'all' ? 'Clear barrier filter' : 'Show all action times'}</button></div>}
         <div className="a-list">
           {desk.groups.map((g) => (
             <section key={g.key} aria-label={g.label}>
@@ -92,7 +149,7 @@ export default function Today({ data, initial }) {
                   const prod = data.products[x.product];
                   return (
                     <li key={x.id}>
-                      <button className={`a-row${desk.sel === x.id ? ' on' : ''}${desk.done[x.id] ? ' done' : ''}`} onClick={() => { desk.open(x.id); if (!isPhone()) window.scrollTo({ top: 0, behavior: 'smooth' }); }} aria-current={desk.sel === x.id}>
+                      <button className={`a-row${desk.sel === x.id ? ' on' : ''}${desk.done[x.id] ? ' done' : ''}`} onClick={(e) => openPatient(e.currentTarget, x.id)} aria-current={desk.sel === x.id}>
                         <span className="a-rowtop">
                           <strong>{x.name}</strong>
                           {a.action.by != null && <span className={`a-due ${a.priority}`}>{desk.done[x.id] ? 'done' : a.action.by <= 0 ? 'today' : dateLabel(a.action.by)}</span>}
@@ -107,7 +164,7 @@ export default function Today({ data, initial }) {
             </section>
           ))}
         </div>
-        <Detail key={desk.p.id} p={desk.p} data={data} desk={desk} />
+        {desk.p && <Detail key={desk.p.id} p={desk.p} data={data} desk={{ ...desk, close }} />}
       </div>
     </div>
   );

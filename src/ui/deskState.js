@@ -14,21 +14,44 @@ export const BREAK_LANES = BREAKS;
 
 const now = () => new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 
-// The work list's state: filter, selection, done marks and the phone sheet.
+// A retail barrier can coexist with an urgent clinical action.
+export const BARRIERS = [
+  { key: 'prescription', label: 'Prescription needed', flags: ['no-rx'], detail: 'The next strength has no prescription on file.' },
+  { key: 'cost', label: 'Cost or coverage', flags: ['card', 'bridge'], detail: 'A savings card ends before the next fill, or the pharmacist needs to check coverage.' },
+  { key: 'authorization', label: 'Prior authorization', flags: ['pa'], detail: 'An approval ends before the next fill or excludes the next strength.' },
+  { key: 'stock', label: 'Out of stock', flags: ['stock'], detail: 'The next strength is out of stock at this store.' },
+];
+
+export function retailView(patients, timing, barrier) {
+  const inTime = (p) => timing === 'all' || p.analysis.priority === timing;
+  const hasBarrier = (p, issue) => p.analysis.blockers.some((b) => issue.flags.includes(b.key));
+  const selected = BARRIERS.find((issue) => issue.key === barrier);
+  const cohort = selected ? patients.filter((p) => hasBarrier(p, selected)) : patients;
+  const timed = patients.filter(inTime);
+  return {
+    scale: Math.max(1, ...BARRIERS.map((issue) => patients.filter((p) => hasBarrier(p, issue)).length)),
+    visible: cohort.filter(inTime),
+    cohortTotal: cohort.length,
+    barriers: Object.fromEntries(BARRIERS.map((issue) => [issue.key, timed.filter((p) => hasBarrier(p, issue)).length])),
+    deadlines: Object.fromEntries(PRIORITY.map((g) => [g.key, cohort.filter((p) => p.analysis.priority === g.key).length])),
+  };
+}
+
+// The work list's state: filters, selection, done marks and the phone sheet.
 export function useDesk(data, initial) {
   const [filter, setFilter] = useState('all');
+  const [barrier, setBarrier] = useState('all');
   const [done, setDone] = useState({});
   const all = data.order.map((id) => data.patients[id]);
-  const counts = Object.fromEntries(PRIORITY.map((g) => [g.key, all.filter((x) => x.analysis.priority === g.key).length]));
-  const groups = PRIORITY.filter((g) => filter === 'all' || filter === g.key).map((g) => ({ ...g, rows: all.filter((x) => x.analysis.priority === g.key) }));
-  const visible = groups.flatMap((g) => g.rows);
-  const [sel, setSel] = useState(initial && data.patients[initial] ? initial : all[0].id);
+  const view = retailView(all, filter, barrier);
+  const groups = PRIORITY.map((g) => ({ ...g, rows: view.visible.filter((x) => x.analysis.priority === g.key) })).filter((g) => g.rows.length);
+  const [selected, setSelected] = useState(initial);
+  const p = view.visible.find((x) => x.id === selected) || view.visible[0];
   const [sheet, setSheet] = useState(!!(initial && data.patients[initial]));
-  useEffect(() => { if (!visible.some((x) => x.id === sel)) setSel(visible[0]?.id); }, [filter]);
   useEffect(() => { document.body.style.overflow = sheet && isPhone() ? 'hidden' : ''; return () => { document.body.style.overflow = ''; }; }, [sheet]);
   const left = all.filter((x) => x.analysis.priority === 'now' && !done[x.id]).length;
-  const open = (id) => { setSel(id); setSheet(true); };
-  return { all, counts, groups, filter, setFilter, done, markDone: (id) => setDone({ ...done, [id]: now() }), sel, open, sheet, close: () => setSheet(false), left, p: data.patients[sel] };
+  const open = (id) => { setSelected(id); setSheet(true); };
+  return { all, view, groups, filter, setFilter, barrier, setBarrier, done, markDone: (id) => setDone((prior) => ({ ...prior, [id]: now() })), sel: p?.id, open, sheet, close: () => setSheet(false), left, p };
 }
 
 export const headline = (left) => (left ? `${left} ${left === 1 ? 'thing cannot' : 'things cannot'} wait today` : 'Everything urgent is done');
