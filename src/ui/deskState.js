@@ -1,5 +1,5 @@
 // The work list's state and everything one patient's detail shows, as plain values.
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { BREAKS, breakOf, EFFECT_LABEL, FLAGS } from '../engine/desk.js';
 import { script } from './content.js';
 import { dateLabel, dayName, KIND, PRIORITY } from './format.js';
@@ -48,13 +48,12 @@ export function useDesk(data, initial) {
   const [selected, setSelected] = useState(initial);
   const p = view.visible.find((x) => x.id === selected) || view.visible[0];
   const [sheet, setSheet] = useState(!!(initial && data.patients[initial]));
-  useEffect(() => { document.body.style.overflow = sheet && isPhone() ? 'hidden' : ''; return () => { document.body.style.overflow = ''; }; }, [sheet]);
   const left = all.filter((x) => x.analysis.priority === 'now' && !done[x.id]).length;
   const open = (id) => { setSelected(id); setSheet(true); };
   return { all, view, groups, filter, setFilter, barrier, setBarrier, done, markDone: (id) => setDone((prior) => ({ ...prior, [id]: now() })), sel: p?.id, open, sheet, close: () => setSheet(false), left, p };
 }
 
-export const headline = (left) => (left ? `${left} ${left === 1 ? 'thing cannot' : 'things cannot'} wait today` : 'Everything urgent is done');
+export const headline = (left) => (left ? `${left} ${left === 1 ? 'patient needs' : 'patients need'} follow-up today` : 'Today’s urgent follow-ups are complete');
 
 // Everything the detail pane shows for one patient, as plain values.
 export function detailOf(p, data, done) {
@@ -62,12 +61,12 @@ export function detailOf(p, data, done) {
   const prod = data.products[p.product];
   const k = KIND[a.action.kind];
   const lines = [...script(p, a, prod), ...a.say].filter(Boolean);
-  const verb = a.action.kind === 'fax' ? 'Send fax' : a.action.kind === 'hold' ? 'Patient and prescriber reached' : 'Mark called';
-  const sayLabel = a.action.kind === 'hold' ? 'Call the patient first' : a.action.kind === 'fax' ? 'Then tell the patient' : 'What to say';
+  const verb = a.action.kind === 'fax' ? 'Mark fax as sent' : a.action.kind === 'hold' ? 'Patient and prescriber reached' : 'Mark called';
+  const sayLabel = a.action.kind === 'hold' ? 'Call the patient first' : a.action.type === 'restart' ? 'Confirm with the patient first' : a.action.kind === 'fax' ? 'Then tell the patient' : 'What to say';
   const when = a.action.by == null ? null : a.action.by <= 0 ? 'Today' : `By ${dayName(a.action.by)}`;
   const quiet = a.action.kind === 'none' && lines.length === 0 ? `The desk looks again on ${dateLabel(Math.max(1, (a.stepDueDay ?? a.nextFillDay) - 3))}, three days before the next fill.` : null;
   const plain = (r) => r.effects.filter((e) => !FLAGS.includes(e.key));
-  const faxRefs = `Days covered since the first fill: ${a.coverage.covered} of ${a.coverage.elapsed}.${a.coverage.gapDays > 0 ? ` No supply for the last ${a.coverage.gapDays} days.` : ''} Last side-effect check: ${a.lastReport ? `${dateLabel(a.lastReport.day)}, ${plain(a.lastReport).length ? plain(a.lastReport).map((e) => `${EFFECT_LABEL[e.key].toLowerCase()} (${e.level})`).join(', ') : 'none reported'}` : 'none yet'}.`;
+  const faxRefs = `Days covered since the first fill: ${a.coverage.covered} of ${a.coverage.elapsed}.${a.coverage.gapDays > 0 ? ` Recorded fills leave a ${a.coverage.gapDays}-day gap.` : ''} Last side-effect check: ${a.lastReport ? `${dateLabel(a.lastReport.day)}, ${plain(a.lastReport).length ? plain(a.lastReport).map((e) => `${EFFECT_LABEL[e.key].toLowerCase()} (${e.level})`).join(', ') : 'none reported'}` : 'none yet'}.`;
   const fax = a.action.kind === 'fax' ? {
     to: `${p.prescriber.name}, ${p.prescriber.practice}`,
     from: `Pharmacist, ${data.store.name} (synthetic)`,
@@ -92,9 +91,9 @@ export function detailOf(p, data, done) {
     ? { title: 'Next fill', when: 'On hold', lines: [{ tone: 'stop', text: 'No fill until the prescriber decides.' }] }
     : {
       title: late ? 'Supply' : 'Before the next fill',
-      when: late ? `ran out ${dateLabel(a.nextFillDay)}` : dateLabel(a.nextFillDay),
+      when: late ? `gap since ${dateLabel(a.nextFillDay)}` : dateLabel(a.nextFillDay),
       lines: [
-        ...(late ? [{ tone: 'stop', text: `No supply for ${a.coverage.gapDays} days, ${a.missedDoses} weekly ${a.missedDoses === 1 ? 'dose' : 'doses'} missed.` }] : []),
+        ...(late ? [{ tone: 'stop', text: `Recorded fills leave a ${a.coverage.gapDays}-day gap. Confirm the last dose with the patient.` }] : []),
         ...(a.blockers.length ? a.blockers.map((b) => ({ tone: b.key === 'bridge' || b.key === 'card' ? 'step' : 'info', text: b.label }))
           : late ? [] : [{ tone: 'ok', text: `Prescription on file${p.pa ? ', approval covers it' : ''}${p.card ? ', savings card active' : ''}. Nothing blocking.` }]),
       ],
