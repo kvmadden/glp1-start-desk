@@ -63,7 +63,7 @@ export function useDesk(data, initial) {
   return { all, view, groups, filter, setFilter, barrier, setBarrier, done, markDone: (id) => setDone((prior) => ({ ...prior, [id]: now() })), sel: p?.id, open, sheet, close: () => setSheet(false), left, p };
 }
 
-export const headline = (left) => (left ? `${left} ${left === 1 ? 'patient needs' : 'patients need'} follow-up today` : 'Today’s urgent follow-ups are complete');
+export const headline = (left) => (left ? `${left} ${left === 1 ? 'patient needs' : 'patients need'} a call or fax today` : 'Today’s calls and faxes are logged');
 
 // Everything the detail pane shows for one patient, as plain values.
 export function detailOf(p, data, done) {

@@ -35,6 +35,14 @@ describe('rules', () => {
     const a = analyze(base({ startDay: -10, fills: [{ day: -10, strength: 0.25, ds: 28 }, { day: -2, strength: 0.25, ds: 28 }] }), 0);
     expect(a.stepDueDay).toBeGreaterThanOrEqual(-10 + 28);
   });
+  it('estimates remaining supply from the fill even when the next step is due later', () => {
+    const patient = base({ startDay: -20, fills: [{ day: -20, strength: 0.25, ds: 21 }], rx: [] });
+    const a = analyze(patient, 0);
+    expect(a.nextFillDay).toBe(1);
+    expect(a.stepDueDay).toBe(8);
+    expect(a.action.ask).toContain('supply runs out in 1 day.');
+    expect(a.action.ask).toContain('scheduled step in week 5');
+  });
   it('holds on a red flag, ahead of everything else', () => {
     for (const key of ['abdominal-pain-severe', 'ruq-pain', 'dehydration', 'thyroid-history', 'pregnant']) {
       const a = analyze(base({ rx: [], reports: [{ day: -1, effects: [{ key, level: 'severe' }] }] }), 0);

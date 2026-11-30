@@ -273,6 +273,7 @@ export default function Insight({ data, go }) {
           <p className="a-kicker">Why GLP-1 starts fail</p>
           <h1>In one GLP-1 review, <em>money and supply</em> led the reasons for stopping.</h1>
           <p className="a-stand">Among 288 people who stopped injectable semaglutide or tirzepatide within their first year, charts cited cost or coverage for 137 and shortages for 34. Together that accounts for 59.4% of these stops. Side effects accounted for 14.6%.</p>
+          <p className="a-note">In the <a href="#/desk">pharmacist’s work list</a>, a missing prescription or stock problem flags a patient who may run out before the next fill.</p>
         </div>
         <ReasonsChart />
       </section>
@@ -289,7 +290,8 @@ export default function Insight({ data, go }) {
         <WhoSees />
       </section>
       <section className="a-chapter a-close">
-        <h2>The desk gives each flagged issue a next action and a due date.</h2>
+        <h2>Would earlier follow-up help patients stay on treatment?</h2>
+        <p className="a-stand narrow">The <a href="#/pilot">proposed pilot</a> would compare stores using the desk with usual-care stores. In each group, it would measure the share of all eligible starts whose fill records show a maintenance dose at week 24 with no supply gap over 30 days.</p>
         <div className="a-ctas">
           <button className="a-btn" onClick={() => go('desk')}>Open today's work list</button>
           <button className="a-link" onClick={() => go('plans')}>What an employer would pay for →</button>

@@ -190,7 +190,14 @@ function chooseAction(c) {
     return { kind: 'fax', type: tol.call, title: tol.call === 'lower' ? `Ask about a lower maintenance dose than ${current}\u00a0mg` : `Ask to stay on ${current}\u00a0mg for 4 more weeks`, by: Math.max(today, nextFillDay - FAX_LEAD_DAYS), why: tol.why, cite: tol.cite, ask, back };
   }
   if (next && has('no-rx')) {
-    return { kind: 'fax', type: 'step', title: `Request the ${next}\u00a0mg prescription`, by: Math.max(today, stepDueDay - FAX_LEAD_DAYS), why: `Week ${Math.floor((stepDueDay - p.startDay) / 7) + 1} step to ${next}\u00a0mg is due ${stepDueDay - today <= 0 ? 'now' : `in ${stepDueDay - today} days`}, and a new strength needs its own prescription.`, cite: prod.cite.schedule, ask: `${prod.brand} ${current}\u00a0mg runs out ${stepDueDay - today <= 0 ? 'now' : `in ${stepDueDay - today} days`}. Per the label schedule the next step is ${next}\u00a0mg weekly. Please send a prescription for ${next}\u00a0mg if you agree, or tell us to keep ${current}\u00a0mg.` };
+    const daysLeft = nextFillDay - today;
+    const supply = daysLeft > 0 ? `runs out in ${daysLeft} ${daysLeft === 1 ? 'day' : 'days'}` : 'has run out';
+    return {
+      kind: 'fax', type: 'step', title: `Request the ${next}\u00a0mg prescription`,
+      by: Math.max(today, stepDueDay - FAX_LEAD_DAYS), cite: prod.cite.schedule,
+      why: `The pharmacy has no prescription on file for ${next}\u00a0mg. The prescriber decides whether to increase the dose or keep it at ${current}\u00a0mg.`,
+      ask: `Based on the last fill, we estimate the ${prod.brand} ${current}\u00a0mg supply ${supply}. The scheduled step in week ${weekOf(p.startDay, stepDueDay)} is ${next}\u00a0mg weekly. Please send a prescription for that dose if you agree, or tell us to keep ${current}\u00a0mg.`,
+    };
   }
   if (!next && has('no-rx')) {
     return { kind: 'fax', type: 'renew', title: `Request a refill for ${current}\u00a0mg`, by: Math.max(today, nextFillDay - FAX_LEAD_DAYS), why: 'No refills left on the current strength.', cite: prod.cite.schedule, ask: `No refills left on ${prod.brand} ${current}\u00a0mg. Please send a new prescription if therapy continues.` };
