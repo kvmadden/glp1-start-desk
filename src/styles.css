@@ -489,7 +489,10 @@ html, body { background: #ffffff; }
   .whopays, .step1 { grid-template-columns: 1fr; gap: 24px; }
 }
 
-.step1 summary { min-height: 44px; padding: 8px 0; cursor: pointer; font-weight: 600; }
+.a-method { margin: 8px 0 16px; }
+.a-method p { max-width: 75ch; margin: 0 0 8px; }
+.a-method summary { color: var(--ink); }
+.a-method summary, .step1 summary { min-height: 44px; padding: 8px 0; cursor: pointer; font-weight: 600; }
 .step1 details { border-top: 1px solid var(--rule); }
 
 /* Retail work list: the timing control and the barrier chart filter each other. */

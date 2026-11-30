@@ -8,11 +8,10 @@ export const SRC = {
   rph: { text: 'BLS, pharmacists, median pay May 2025', url: 'https://www.bls.gov/ooh/healthcare/pharmacists.htm' },
   tech: { text: 'BLS, pharmacy technicians, median pay May 2025', url: 'https://www.bls.gov/ooh/healthcare/pharmacy-technicians.htm' },
   ecec: { text: 'BLS, employer costs for employee compensation, June 2026', url: 'https://www.bls.gov/opub/ted/2026/compensation-costs-for-private-industry-workers-averaged-46-89-per-hour-worked-in-june-2026.htm' },
-  phti: { text: 'PHTI, Employer Approaches to GLP-1 Coverage, Dec 2025', url: 'https://phti.org/wp-content/uploads/sites/3/2025/12/PHTI-Employer-Approaches-to-GLP-1-Coverage-Market-Trend-Report.pdf' },
+  icer: { text: 'ICER obesity evidence report, December 2025', url: 'https://icer.org/wp-content/uploads/2025/12/ICER_Obesity_Final-Report_For-Publication_121625-1.pdf' },
   bhi: { text: 'Blue Health Intelligence, May 2024', url: 'https://www.bcbs.com/sites/default/files/BHI_Issue_Brief_GLP1_Trends.pdf' },
   oig: { text: 'HHS OIG special advisory bulletin on copay coupons, Sept 2014', url: 'https://oig.hhs.gov/documents/special-advisory-bulletins/878/SAB_Copayment_Coupons.pdf' },
-  cmsNotes: { text: 'CMS 2027 Star Ratings Technical Notes', url: 'https://www.cms.gov/files/document/2027-tech-notes-2026-09-30.pdf' },
-  cleveland: { text: 'Cleveland Clinic, Mar 2026', url: 'https://consultqd.clevelandclinic.org/cost-side-effects-top-reasons-for-quitting-glp-1s-for-obesity' },
+  cmsNotes: { text: 'CMS 2027 Star Ratings Technical Notes', url: 'https://www.cms.gov/files/document/2027-star-ratings-technical-notes.pdf#page=110' },
 };
 
 // Demo assumptions, edition 2026-11-27. Public wages and drug costs are source anchors.
@@ -102,7 +101,16 @@ export const PRICES = [
   { key: 'target', value: TARGET, label: 'target' },
   { key: 'required', value: REQUIRED_PROGRAM, label: 'higher fee, hypothetical' },
 ];
-export const MEDICARE = { starts: 312.5, eligible: 250, extraAdherent: 15, d08Points: 0.06, feePerAdherent: 1875, costPerAdherentWithDrug: 3375, totalCost: 50625, addedChancePoints: 0.177, contractsFor500Stores: 96 };
+// Hypothetical measure-eligible service group and full contract denominator.
+const medicareServiceGroup = 250;
+const medicareAdherenceChange = 0.06;
+const medicareContractMembers = 25000;
+const extraAdherent = medicareServiceGroup * medicareAdherenceChange;
+export const MEDICARE = {
+  eligible: medicareServiceGroup, liftPoints: 100 * medicareAdherenceChange,
+  measureDenominator: medicareContractMembers, extraAdherent,
+  d08Points: 100 * extraAdherent / medicareContractMembers,
+};
 
 function erf(x) {
   const s = Math.sign(x);

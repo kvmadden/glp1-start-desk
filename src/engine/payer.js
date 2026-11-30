@@ -1,6 +1,8 @@
 // Public price and evidence anchors for the employer view. Each was read in its primary source:
 // the Evernorth, chain, BHI, Prime and Cleveland Clinic items on 2026-11-22, the CNBC, Mercer and
 // WTW items on 2026-11-27. No outcome number from an assumed rate appears here.
+import { STOP_STUDY } from './sources.js';
+
 const CNBC = 'https://www.cnbc.com/2026/10/27/glp1-drug-coverage-weight-loss-options.html';
 const MERCER = 'https://www.mercer.com/en-us/insights/us-health-news/2026-survey-employers-doubled-down-on-health-benefit-cost-management/';
 
@@ -13,12 +15,12 @@ export const ANCHORS = [
 
 // Fewer employers cover GLP-1s for weight. Two surveys, two definitions of employer, both named.
 export const COVERAGE = [
-  { key: 'wtw', who: 'Employers with more than 100 employees', from: 57, to: 53, source: 'WTW survey, via CNBC, Oct 27, 2026', url: CNBC },
+  { key: 'wtw', who: 'U.S. employers with at least 100 employees', from: 57, to: 53, source: 'WTW 2026 survey, 471 employers', url: 'https://www.globenewswire.com/news-release/2026/10/28/3390353/0/en/wtw-2026-best-practices-in-healthcare-survey-u-s-employer-healthcare-costs-set-to-rise-at-fastest-pace-in-more-than-two-decades.html' },
   { key: 'mercer', who: 'Large employers, 500 or more employees', from: 49, to: 41, source: 'Mercer 2026 survey', url: MERCER },
 ];
 
 export const WHY_STOP = [
   { value: 'More than 30%', text: 'of new starts stopped within 4 weeks, while the dose was still going up. Most did not reach 12 weeks', source: 'Blue Health Intelligence issue brief, May 2024, commercial claims', url: 'https://www.bcbs.com/sites/default/files/BHI_Issue_Brief_GLP1_Trends.pdf' },
-  { value: '47.6%', text: 'of stops in one clinic chart review were financial (denial, coupon end, cost). Side effects 14.6%, shortage 11.8%', source: 'Gasoyan et al., Obesity, via Cleveland Clinic, Mar 2026', url: 'https://consultqd.clevelandclinic.org/cost-side-effects-top-reasons-for-quitting-glp-1s-for-obesity' },
+  { value: '47.6%', text: 'of stops in one clinic chart review were financial (denial, coupon end, cost). Side effects 14.6%, shortage 11.8%', source: STOP_STUDY.title, url: STOP_STUDY.url },
   { value: 'No offset', text: 'in medical spend at 3 years, even in adherent members. Total cost of care stayed $4,490 higher in year 3', source: 'Prime Therapeutics 3-year cost study, Apr 2026', url: 'https://www.primetherapeutics.com/documents/d/primetherapeutics/pt_glp-1-obesity-treatment-3-year-cost-offset-study-with-non-glp1-pb-trends' },
 ];

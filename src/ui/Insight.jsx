@@ -251,8 +251,8 @@ export default function Insight({ data, go }) {
         <div className="a-leadtext">
           <p className="a-kicker">Why GLP-1 starts fail</p>
           <h1>In one GLP-1 review, <em>money and supply</em> led the reasons for stopping.</h1>
-          <p className="a-stand">One health system reviewed 288 adults with overweight or obesity who stopped injectable semaglutide or tirzepatide. None had type 2 diabetes. Denials, ended coupons, cost and shortages explain 59.4% of their stops. Side effects explain 14.6%.</p>
-          <p className="a-source">Source: <a href={REASONS_SOURCE.url} target="_blank" rel="noreferrer">Gasoyan et al., Obesity, 2026, via Cleveland Clinic</a></p>
+          <p className="a-stand">Among 288 people who stopped injectable semaglutide or tirzepatide within their first year, charts cited cost or coverage for 137 and shortages for 34. Together that accounts for 59.4% of these stops. Side effects accounted for 14.6%.</p>
+          <p className="a-source">One health system, adults with overweight or obesity and without type 2 diabetes. The researchers sampled people who stopped, so this chart cannot estimate how often starters quit. <a href={REASONS_SOURCE.url} target="_blank" rel="noreferrer">{REASONS_SOURCE.title}</a>.</p>
         </div>
         <ReasonsChart />
       </section>

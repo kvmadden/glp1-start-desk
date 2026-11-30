@@ -39,5 +39,7 @@ describe('complete sourced stopping reasons', () => {
     expect(REASONS.find((r) => r.label === 'Other').pct).toBe(10.8);
     expect(REASONS_SOURCE.text).toContain('overweight or obesity');
     expect(REASONS_SOURCE.text).toContain('without type 2 diabetes');
+    expect(REASONS_SOURCE.url).toBe('https://pubmed.ncbi.nlm.nih.gov/41039650/');
+    expect(REASONS_SOURCE.title).toContain('2025');
   });
 });
