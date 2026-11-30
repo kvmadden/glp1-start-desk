@@ -167,6 +167,7 @@ html, body { background: #ffffff; }
 .app {
   --ink: #141414; --ink2: #3b3b3b; --mute: #6b6b6b; --rule: #d9d9d6; --hair: #ececea; --tint: #f3f3f1;
   --money: #8f1d3a; --money-soft: #f3e3e7; --supply: #b8741a; --paper: #3d5a80; --clinical: #4f7a66; --quiet: #b9b9b4;
+  --supply-text: color-mix(in srgb, var(--supply) 75%, var(--ink));
   --serif: 'Newsreader', Georgia, serif; --sans: 'Libre Franklin', 'Helvetica Neue', Arial, sans-serif; --mono: 'IBM Plex Mono', ui-monospace, monospace;
   font-family: var(--sans); color: var(--ink); background: #fff; min-height: 100vh; display: flex; flex-direction: column; font-size: 16px; line-height: 1.5;
 }
@@ -190,7 +191,7 @@ html, body { background: #ffffff; }
 /* shared type */
 .a-kicker { font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--money); margin: 0 0 16px; }
 .a-kicker.blue { color: var(--paper); }
-.a-kicker.amber { color: var(--supply); }
+.a-kicker.amber { color: var(--supply-text); }
 .a-kicker.pine { color: var(--clinical); }
 .a-stand { font-size: 19px; line-height: 1.5; color: var(--ink2); margin: 0 0 16px; max-width: 620px; }
 .a-stand.narrow { max-width: 680px; }
@@ -329,12 +330,12 @@ html, body { background: #ffffff; }
 .a-two { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
 .a-tag { padding: 4px 12px; border: 1px solid currentColor; font-size: 13px !important; font-weight: 500; color: var(--ink) !important; }
 .a-tag.stop { color: var(--money) !important; }
-.a-tag.step { color: var(--supply) !important; }
+.a-tag.step { color: var(--supply-text) !important; }
 .a-tag.ok { color: var(--clinical) !important; }
 .a-lines { list-style: none; margin: 0 0 8px; padding: 0; }
 .a-lines li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--hair); }
 .a-lines li.stop { color: var(--money); font-weight: 500; }
-.a-lines li.step { color: var(--supply); }
+.a-lines li.step { color: var(--supply-text); }
 .a-lines li.ok::before { content: '✓ '; color: var(--clinical); }
 .a-lvl { font-size: 13px; color: var(--mute); }
 
