@@ -18,7 +18,7 @@ function ReasonsChart() {
   const tone = { money: 'money', supply: 'supply', clinical: 'clinical', quiet: 'quiet' };
   return (
     <figure className="a-fig">
-      <figcaption className="a-figtitle">Why people stopped, share of 288 stops</figcaption>
+      <figcaption className="a-figtitle">One study of 288 patients who stopped treatment within the first year</figcaption>
       <svg viewBox={`0 0 ${W} ${H}`} className="a-reasons" role="img" aria-label={`Reasons for stopping: ${REASONS.map((r) => `${r.label}: ${r.pct}%`).join(', ')}`}>
         {[0, 10, 20, 30, 40, 50].map((t) => (
           <g key={t}>
@@ -45,7 +45,7 @@ function ReasonsChart() {
         )}
       </svg>
       <div className="a-study-source">
-        <p>One health system, adults with overweight or obesity and without type 2 diabetes. The researchers sampled people who stopped, so this chart cannot estimate how often starters quit.</p>
+        <p>{REASONS_SOURCE.text} Charts cited cost or coverage for 137 patients and shortages for 34, together 59.4% of these stops. The study cannot estimate how often starters quit.</p>
         <a href={REASONS_SOURCE.url} target="_blank" rel="noreferrer">{REASONS_SOURCE.title}</a>
       </div>
     </figure>
@@ -270,10 +270,10 @@ export default function Insight({ data, go }) {
     <div className="a-insight">
       <section className="a-lead">
         <div className="a-leadtext">
-          <p className="a-kicker">Why GLP-1 starts fail</p>
-          <h1>In one GLP-1 review, <em>money and supply</em> led the reasons for stopping.</h1>
-          <p className="a-stand">Among 288 people who stopped injectable semaglutide or tirzepatide within their first year, charts cited cost or coverage for 137 and shortages for 34. Together that accounts for 59.4% of these stops. Side effects accounted for 14.6%.</p>
-          <p className="a-note">In the <a href="#/desk">pharmacist’s work list</a>, a missing prescription or stock problem flags a patient who may run out before the next fill.</p>
+          <p className="a-kicker">The first 12 weeks</p>
+          <h1>Could pharmacist follow-up <em>prevent a missed GLP-1 refill?</em></h1>
+          <p className="a-stand">The <a href="#/desk">fictional work list</a> shows a service an employer could buy. When the next dose needs a new prescription, the pharmacist contacts the prescriber before the current supply runs out.</p>
+          <p className="a-note">Before renewing, the employer would compare the service with usual care. The <a href="#/pilot">proposed pilot</a> checks who is on a maintenance dose at week 24 with no supply gap over 30 days.</p>
         </div>
         <ReasonsChart />
       </section>
