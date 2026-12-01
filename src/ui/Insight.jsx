@@ -11,7 +11,7 @@ function ReasonsChart() {
   const W = narrow ? 358 : 640;
   const L = 0;
   const R = narrow ? 56 : 160;
-  const rowH = narrow ? 44 : 58;
+  const rowH = narrow ? 44 : 64;
   const T = 34;
   const H = T + REASONS.length * rowH + 4;
   const x = (v) => L + (v / 50) * (W - L - R);

@@ -1,5 +1,6 @@
 // The ?showcase=1 screen shows Dana's prescriber fax beside the next shift's check.
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import data from '../src/data/desk.json';
@@ -41,3 +42,13 @@ describe('showcase screen', () => {
     expect(showcaseRequested('', '')).toBe(false);
   });
 });
+
+describe('stylesheet', () => {
+  const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
+  it('holds each section once', () => {
+    const headers = css.match(/^\/\* .+/gm);
+    expect(headers.length).toBeGreaterThan(10);
+    expect(new Set(headers).size).toBe(headers.length);
+  });
+});
+

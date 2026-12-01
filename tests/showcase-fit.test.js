@@ -1,4 +1,5 @@
-// The showcase must fit its screen with no scrolling at 1440 by 900 and 390 by 844.
+// One-screen pages must fit with no scrolling at 1440 by 900 and 390 by 844: the showcase,
+// Dana's refill request before and after the fax is marked sent, and the landing's first screen.
 // Needs Playwright with Chromium. Point PLAYWRIGHT_PATH at a playwright install if the repo has none.
 import { createRequire } from 'node:module';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -12,9 +13,16 @@ function loadPlaywright() {
   return null;
 }
 const pw = loadPlaywright();
-const SIZES = [[1440, 900], [390, 844], [1600, 1000]];
+const SIZES = [[1440, 900], [390, 844]];
 
-describe.skipIf(!pw)('showcase fits one screen', () => {
+// Bottom edge of each named element, plus the page's own size.
+const measure = (selectors) => ({
+  page: document.documentElement.scrollHeight,
+  wide: document.documentElement.scrollWidth,
+  bottoms: Object.fromEntries(selectors.map((s) => [s, Math.max(-1, ...[...document.querySelectorAll(s)].map((e) => e.getBoundingClientRect().bottom))])),
+});
+
+describe.skipIf(!pw)('one-screen pages fit without scrolling', () => {
   let server;
   let browser;
   let base;
@@ -30,25 +38,54 @@ describe.skipIf(!pw)('showcase fits one screen', () => {
     await Promise.race([server?.close(), new Promise((done) => setTimeout(done, 5000))]);
   }, 20000);
 
-  for (const [width, height] of SIZES) {
-    it(`has no vertical scroll at ${width} by ${height}`, async () => {
-      const page = await browser.newPage({ viewport: { width, height } });
-      await page.goto(`${base}?showcase=1`);
+  async function open(path, width, height) {
+    const page = await browser.newPage({ viewport: { width, height } });
+    await page.goto(base + path);
+    await page.evaluate(() => document.fonts.ready);
+    return page;
+  }
+  function expectFits(m, width, height) {
+    expect(m.page).toBeLessThanOrEqual(height);
+    expect(m.wide).toBeLessThanOrEqual(width);
+    for (const [selector, bottom] of Object.entries(m.bottoms)) {
+      expect(bottom, `${selector} is on the page`).toBeGreaterThan(0);
+      expect(bottom, `${selector} ends above the fold`).toBeLessThanOrEqual(height);
+    }
+  }
+
+  for (const [width, height] of [...SIZES, [1600, 1000]]) {
+    it(`showcase fits ${width} by ${height}`, async () => {
+      const page = await open('?showcase=1', width, height);
       await page.waitForSelector('html[data-showcase-ready]', { timeout: 20000 });
-      const m = await page.evaluate(() => ({
-        page: document.documentElement.scrollHeight,
-        wide: document.documentElement.scrollWidth,
-        cols: [...document.querySelectorAll('.a-showcase-col')].map((c) => c.getBoundingClientRect().bottom),
-        fax: document.querySelectorAll('.a-showcase .a-fax').length,
-        check: document.querySelector('.a-showcase [role="status"]')?.getBoundingClientRect().bottom ?? Infinity,
-      }));
+      const m = await page.evaluate(measure, ['.a-stage-col', '.a-showcase .a-fax', '.a-showcase [role="status"]']);
       await page.close();
-      expect(m.cols.length).toBe(2);
-      expect(m.fax).toBe(1);
-      expect(m.page).toBeLessThanOrEqual(height);
+      expectFits(m, width, height);
+    }, 30000);
+  }
+
+  for (const [width, height] of SIZES) {
+    it(`Dana's request fits ${width} by ${height}, before and after the fax is sent`, async () => {
+      const page = await open('#/desk?p=G-301', width, height);
+      await page.waitForSelector('.a-dana .a-fax');
+      const before = await page.evaluate(measure, ['.a-dana .a-fax', '.a-dana .a-btn', '.statement-link']);
+      await page.getByRole('button', { name: 'Mark fax as sent' }).click();
+      await page.waitForSelector('.a-dana .a-handoff');
+      const after = await page.evaluate(measure, ['.a-dana .a-fax', '.a-dana .a-handoff [role="status"]', '.statement-link']);
+      await page.close();
+      expectFits(before, width, height);
+      expectFits(after, width, height);
+    }, 30000);
+
+    it(`landing's first screen keeps its question, chart and action above the fold at ${width} by ${height}`, async () => {
+      const page = await open('', width, height);
+      await page.waitForSelector('.a-lead .a-reasons');
+      const m = await page.evaluate(measure, ['.a-lead h1', '.a-lead .a-reasons', '.a-lead .a-btn', '.a-lead .a-study-source a']);
+      await page.close();
       expect(m.wide).toBeLessThanOrEqual(width);
-      for (const bottom of m.cols) expect(bottom).toBeLessThanOrEqual(height);
-      expect(m.check).toBeLessThanOrEqual(height);
+      for (const [selector, bottom] of Object.entries(m.bottoms)) {
+        expect(bottom, `${selector} is on the page`).toBeGreaterThan(0);
+        expect(bottom, `${selector} ends above the fold`).toBeLessThanOrEqual(height);
+      }
     }, 30000);
   }
 });

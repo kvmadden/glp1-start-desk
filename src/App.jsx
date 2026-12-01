@@ -6,7 +6,7 @@ import EmployerStatement from './ui/EmployerStatement.jsx';
 import Pilot from './ui/Pilot.jsx';
 import Showcase, { showcaseRequested } from './ui/Showcase.jsx';
 import { setToday } from './ui/format.js';
-import { TABS } from './ui/deskState.js';
+import { DANA_ID, TABS } from './ui/deskState.js';
 import { useDanaHandoff } from './ui/danaHandoff.js';
 import data from './data/desk.json';
 
@@ -52,21 +52,23 @@ export default function App() {
 
   const go = (t, p) => { window.location.hash = `/${t}${p ? `?p=${p}` : ''}`; };
   if (showcase) return (
-    <div className="app is-showcase">
+    <div className="app is-stage">
       <Masthead tab={tab} note="Fictional patient. Synthetic data." />
       <main><Showcase data={data} /></main>
     </div>
   );
+  // Dana's request is one screen, so the footer gives way to a short note in the masthead.
+  const stage = tab === 'desk' && patient === DANA_ID;
   return (
-    <div className="app">
-      <Masthead tab={tab} />
+    <div className={stage ? 'app is-stage' : 'app'}>
+      <Masthead tab={tab} note={stage ? 'Fictional patient. Synthetic data.' : null} />
       <main key={tab}>
         {tab === 'why' && <Insight data={data} go={go} />}
         {tab === 'desk' && <Today data={data} initial={patient} handoff={handoff} />}
         {tab === 'plans' && <div className="a-carry">{report ? <EmployerStatement /> : <Plans />}</div>}
         {tab === 'pilot' && <div className="a-carry"><Pilot /></div>}
       </main>
-      <footer className="a-foot">
+      {!stage && <footer className="a-foot">
         <div className="a-foot-author">
           <div><strong>Kevin Madden</strong><p>Independent portfolio work</p></div>
           <a href="#/pilot">See the pilot design</a>
@@ -75,7 +77,7 @@ export default function App() {
           <div><dt>Data and independence</dt><dd>Built on personal time and equipment, using only public or synthetic data. Not affiliated with or sponsored by any employer.</dd></div>
           <div><dt>Dose rules</dt><dd>From the FDA labels for Wegovy, Ozempic, Zepbound and Mounjaro. Every dose decision goes to the prescriber.</dd></div>
         </dl>
-      </footer>
+      </footer>}
     </div>
   );
 }
