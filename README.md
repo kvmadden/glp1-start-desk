@@ -80,6 +80,6 @@ npm test        # label rules, desk rules, the guards
 
 React and Vite, plain JavaScript, Vitest. The engine in `src/engine` has no dependencies. It shares its layout and guard tests with [Stars Desk](https://github.com/kvmadden/stars-desk).
 
-## License
+## Copyright
 
-MIT
+Copyright Kevin Madden. All rights reserved. Shared for viewing as portfolio work. No license is granted to use, copy or modify.
