@@ -5,10 +5,10 @@ import { Ladder, MiniLadder, Cite, useNarrow } from './bits.jsx';
 import { dateLabel, COVERAGE, USE, PRIORITY } from './format.js';
 import { BARRIERS, DANA_ID, useDesk, detailOf, headline, isPhone } from './deskState.js';
 
-export function FaxHandoff({ p, handoff, heading, showcase = false }) {
+export function FaxHandoff({ p, handoff, heading, showcase = false, timeZone }) {
   const entry = handoff.entry;
   const fill = p.fills.at(-1);
-  const localTime = new Date(entry.enteredAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+  const localTime = new Date(entry.enteredAt).toLocaleString(timeZone ? 'en-US' : undefined, { dateStyle: 'medium', timeStyle: 'short', timeZone });
   const encounterDate = new Date(entry.encounterDate + 'T00:00:00Z').toLocaleDateString('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
   const approved = p.pa?.through >= 0 && p.pa.strengths.includes(p.analysis.next);
   return (
@@ -17,7 +17,7 @@ export function FaxHandoff({ p, handoff, heading, showcase = false }) {
       <p role="status"><strong>Prescriber fax logged.</strong> The next-shift pharmacist checks for a reply by <strong>{dateLabel(entry.checkDay)}</strong>, before the estimated {dateLabel(entry.runoutDay)} runout.</p>
       <dl className="a-chart-notes">
         <div><dt>Encounter</dt><dd>{encounterDate} · {entry.role} {entry.staffId} (fictional)</dd></div>
-        <div><dt>Demo entry</dt><dd><time dateTime={entry.enteredAt}>{localTime}</time> local time. The pharmacist marked this fax as sent.</dd></div>
+        <div><dt>Demo entry</dt><dd><time dateTime={entry.enteredAt}>{localTime}</time> {timeZone ? 'Eastern time' : 'local time'}. The pharmacist marked this fax as sent.</dd></div>
         <div><dt>{entry.channel} to</dt><dd>{entry.recipient}</dd></div>
         {!showcase && <div><dt>Question sent</dt><dd>{entry.question}</dd></div>}
         <div><dt>Patient contact</dt><dd>No counseling or patient response recorded for this outreach.</dd></div>

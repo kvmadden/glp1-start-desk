@@ -30,6 +30,7 @@ describe('showcase screen', () => {
     expect(entry.caseId).toBe('G-301');
     expect(entry.question).toBe(dana.analysis.action.ask);
     expect(page).not.toContain('Question sent');
+    expect(page).toContain('Nov 24, 2026, 1:20 PM Eastern time.');
   });
 
   it('opens from the query string or a hash route, and only then', () => {

@@ -51,7 +51,7 @@ export default function Showcase({ data }) {
       </section>
       <section className="a-showcase-col" aria-label="Next shift">
         <p className="a-kicker a-showcase-step">Next shift · Check the reply and the fill</p>
-        <FaxHandoff p={p} handoff={{ entry, savedInTab: true }} showcase />
+        <FaxHandoff p={p} handoff={{ entry, savedInTab: true }} showcase timeZone="America/New_York" />
         <EffectsAndFill d={d} />
       </section>
     </div>
