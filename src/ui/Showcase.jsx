@@ -1,8 +1,7 @@
 // One screen for sharing: Dana's dose request fax beside the next shift's check on the reply.
-// Reached with ?showcase=1. Fictional patient, fixed demo time, nothing saved.
+// Reached with ?showcase=1. Fictional patient, nothing saved.
 import React, { useEffect } from 'react';
-import { EffectsAndFill, FaxHandoff, FaxSheet } from './Today.jsx';
-import { Cite, Ladder } from './bits.jsx';
+import { FaxSheet, HandoffStatus, handoffChecks } from './Today.jsx';
 import { DANA_ID, detailOf } from './deskState.js';
 import { newEntry } from './danaHandoff.js';
 
@@ -15,13 +14,16 @@ export function showcaseRequested(search = '', hash = '') {
 // A fixed demo time keeps every capture identical.
 export const showcaseEntry = (data) => newEntry(data.patients[DANA_ID], data.store.today, `${data.store.today}T18:20:00.000Z`);
 
-const FONTS = ['500 40px Newsreader', '500 18px Newsreader', '400 16px "Libre Franklin"', '600 16px "Libre Franklin"', '400 14px "IBM Plex Mono"', '500 14px "IBM Plex Mono"'];
+// The checks that answer the two questions that matter: did the prescriber reply, and did the next fill happen.
+export const SHOWCASE_CHECKS = ['reply', 'dispensing', 'pickup'];
+
+const FONTS = ['500 44px Newsreader', '500 20px Newsreader', '400 16px "Libre Franklin"', '600 16px "Libre Franklin"', '400 15px "IBM Plex Mono"', '500 15px "IBM Plex Mono"'];
 
 export default function Showcase({ data }) {
   const p = data.patients[DANA_ID];
   const entry = showcaseEntry(data);
   const d = detailOf(p, data, {});
-  const a = d.a;
+  const checks = handoffChecks(p).filter((c) => SHOWCASE_CHECKS.includes(c.key));
   useEffect(() => {
     let live = true;
     const fonts = document.fonts;
@@ -37,22 +39,20 @@ export default function Showcase({ data }) {
   return (
     <div className="a-showcase">
       <section className="a-showcase-col" aria-labelledby="showcase-title">
-        <p className="a-kicker blue a-showcase-step">Today · The pharmacist faxes the prescriber</p>
+        <p className="a-kicker blue a-showcase-step">Today · Fax the prescriber</p>
         <h1 className="a-dtitle" id="showcase-title">Ask Dana’s prescriber which dose to fill</h1>
-        <p className="a-stand">Dana’s last fill suggests <strong>{a.nextFillDay} days of {d.prod.brand} left.</strong> No prescription is on file for the next strength.</p>
-        <div className="a-faxwrap">
-          <FaxSheet fax={d.fax} />
-        </div>
-        <p className="a-note"><Cite c={d.cite} /></p>
-        <section className="a-block a-showcase-ladder">
-          <header><h3>{d.prod.brand}, week {a.week} of 12</h3><span>{a.coverage.covered} of {a.coverage.elapsed} days covered</span></header>
-          <Ladder p={p} product={d.prod} a={a} held={d.ladderHeld} />
-        </section>
+        <p className="a-stand">Dana’s last fill suggests <strong>{d.a.nextFillDay} days of {d.prod.brand} left.</strong> No prescription is on file for the next strength.</p>
+        <FaxSheet fax={d.fax} />
       </section>
-      <section className="a-showcase-col" aria-label="Next shift">
-        <p className="a-kicker a-showcase-step">Next shift · Check the reply and the fill</p>
-        <FaxHandoff p={p} handoff={{ entry, savedInTab: true }} showcase timeZone="America/New_York" />
-        <EffectsAndFill d={d} />
+      <section className="a-showcase-col a-showcase-next" aria-labelledby="showcase-next">
+        <p className="a-kicker a-showcase-step">Next shift · Check the reply</p>
+        <div className="a-block a-handoff">
+          <header><h3 id="showcase-next">Next-shift check</h3><span>Staff record · {entry.caseId}</span></header>
+          <HandoffStatus entry={entry} />
+          <dl className="a-chart-notes a-showcase-checks">
+            {checks.map((c) => <div key={c.key}><dt>{c.label}</dt><dd>{c.text}</dd></div>)}
+          </dl>
+        </div>
       </section>
     </div>
   );

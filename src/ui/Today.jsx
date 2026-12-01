@@ -5,31 +5,43 @@ import { Ladder, MiniLadder, Cite, useNarrow } from './bits.jsx';
 import { dateLabel, COVERAGE, USE, PRIORITY } from './format.js';
 import { BARRIERS, DANA_ID, useDesk, detailOf, headline, isPhone } from './deskState.js';
 
-export function FaxHandoff({ p, handoff, heading, showcase = false, timeZone }) {
-  const entry = handoff.entry;
+// The line the next shift reads first: when to check for the prescriber's reply.
+export function HandoffStatus({ entry }) {
+  return <p role="status"><strong>Prescriber fax logged.</strong> The next-shift pharmacist checks for a reply by <strong>{dateLabel(entry.checkDay)}</strong>, before the estimated {dateLabel(entry.runoutDay)} runout.</p>;
+}
+
+// What the next shift still has to verify after the fax.
+export function handoffChecks(p) {
   const fill = p.fills.at(-1);
-  const localTime = new Date(entry.enteredAt).toLocaleString(timeZone ? 'en-US' : undefined, { dateStyle: 'medium', timeStyle: 'short', timeZone });
-  const encounterDate = new Date(entry.encounterDate + 'T00:00:00Z').toLocaleDateString('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
   const approved = p.pa?.through >= 0 && p.pa.strengths.includes(p.analysis.next);
+  return [
+    { key: 'reply', label: 'Reply and order', text: 'Awaiting a reply. Document who responded, when and which dose they chose. Check for a signed prescription for the chosen dose.' },
+    { key: 'plan', label: 'Plan approval', text: `${approved ? `The example prior authorization includes ${p.analysis.next} mg.` : 'Check the plan’s authorization for the next strength.'} The next-strength prescription is still missing.` },
+    { key: 'dispensing', label: 'Dispensing', text: `The last dispensing record shows ${dateLabel(fill.day)}, ${fill.strength} mg for ${fill.ds} days. Check the next dated fill and days supplied.` },
+    { key: 'pickup', label: 'Pickup', text: 'Unconfirmed. A paid claim documents billing. Confirm collection from the pharmacy pickup record.' },
+  ];
+}
+
+function FaxHandoff({ p, handoff, heading }) {
+  const entry = handoff.entry;
+  const localTime = new Date(entry.enteredAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+  const encounterDate = new Date(entry.encounterDate + 'T00:00:00Z').toLocaleDateString('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
   return (
     <section className="a-block a-handoff" aria-labelledby="fax-handoff">
       <header><h3 ref={heading} tabIndex={-1} id="fax-handoff">Fax handoff</h3><span>Staff record · {entry.caseId}</span></header>
-      <p role="status"><strong>Prescriber fax logged.</strong> The next-shift pharmacist checks for a reply by <strong>{dateLabel(entry.checkDay)}</strong>, before the estimated {dateLabel(entry.runoutDay)} runout.</p>
+      <HandoffStatus entry={entry} />
       <dl className="a-chart-notes">
         <div><dt>Encounter</dt><dd>{encounterDate} · {entry.role} {entry.staffId} (fictional)</dd></div>
-        <div><dt>Demo entry</dt><dd><time dateTime={entry.enteredAt}>{localTime}</time> {timeZone ? 'Eastern time' : 'local time'}. The pharmacist marked this fax as sent.</dd></div>
+        <div><dt>Demo entry</dt><dd><time dateTime={entry.enteredAt}>{localTime}</time> local time. The pharmacist marked this fax as sent.</dd></div>
         <div><dt>{entry.channel} to</dt><dd>{entry.recipient}</dd></div>
-        {!showcase && <div><dt>Question sent</dt><dd>{entry.question}</dd></div>}
+        <div><dt>Question sent</dt><dd>{entry.question}</dd></div>
         <div><dt>Patient contact</dt><dd>No counseling or patient response recorded for this outreach.</dd></div>
       </dl>
-      {!showcase && <p className="a-note">{handoff.savedInTab ? 'Reopen Dana in this tab to read the same entry.' : 'Storage is unavailable. This entry lasts until you reload or close the page.'}</p>}
-      <details className="a-method" open={showcase || undefined}>
+      <p className="a-note">{handoff.savedInTab ? 'Reopen Dana in this tab to read the same entry.' : 'Storage is unavailable. This entry lasts until you reload or close the page.'}</p>
+      <details className="a-method">
         <summary>What still needs verification?</summary>
         <dl className="a-chart-notes">
-          <div><dt>Reply and order</dt><dd>Awaiting a reply. Document who responded, when and which dose they chose. Check for a signed prescription for the chosen dose.</dd></div>
-          <div><dt>Plan approval</dt><dd>{approved ? `The example prior authorization includes ${p.analysis.next} mg.` : 'Check the plan’s authorization for the next strength.'} The next-strength prescription is still missing.</dd></div>
-          <div><dt>Dispensing</dt><dd>The last dispensing record shows {dateLabel(fill.day)}, {fill.strength} mg for {fill.ds} days. Check the next dated fill and days supplied.</dd></div>
-          <div><dt>Pickup</dt><dd>Unconfirmed. A paid claim documents billing. Confirm collection from the pharmacy pickup record.</dd></div>
+          {handoffChecks(p).map((c) => <div key={c.key}><dt>{c.label}</dt><dd>{c.text}</dd></div>)}
         </dl>
       </details>
     </section>
@@ -49,25 +61,6 @@ export function FaxSheet({ fax, gone = false }) {
       <p className="a-ask">{fax.ask}</p>
       <p className="a-reply">{fax.reply.map((r) => <span key={r}>[ ] {r}</span>)}</p>
       <p className="a-refs">{fax.refs}</p>
-    </div>
-  );
-}
-
-// Side effects reported so far, and what could block the next fill.
-export function EffectsAndFill({ d }) {
-  return (
-    <div className="a-two">
-      <section className="a-block">
-        <header><h3>Side effects</h3><span className={`a-tag ${d.effects.tone}`}>{d.effects.label}</span></header>
-        {d.effects.flags.length > 0 && <ul className="a-lines">{d.effects.flags.map((f) => <li key={f} className="stop">{f}</li>)}</ul>}
-        {d.effects.list.length > 0 && <ul className="a-lines">{d.effects.list.map((e) => <li key={e.key}><span>{e.label}</span><span className="a-lvl">{e.level}</span></li>)}</ul>}
-        {d.effects.none && <p>{d.effects.none}</p>}
-        <p className="a-note">{d.effects.note}</p>
-      </section>
-      <section className="a-block">
-        <header><h3>{d.fill.title}</h3><span>{d.fill.when}</span></header>
-        <ul className="a-lines">{d.fill.lines.map((l) => <li key={l.text} className={l.tone}>{l.text}</li>)}</ul>
-      </section>
     </div>
   );
 }
@@ -146,7 +139,19 @@ function Detail({ p, data, desk, focused = false }) {
           <div><dt>Missed dose</dt><dd>{d.missedRule} <Cite c={d.missedCite} /></dd></div>
         </dl>
       </section>
-      <EffectsAndFill d={d} />
+      <div className="a-two">
+        <section className="a-block">
+          <header><h3>Side effects</h3><span className={`a-tag ${d.effects.tone}`}>{d.effects.label}</span></header>
+          {d.effects.flags.length > 0 && <ul className="a-lines">{d.effects.flags.map((f) => <li key={f} className="stop">{f}</li>)}</ul>}
+          {d.effects.list.length > 0 && <ul className="a-lines">{d.effects.list.map((e) => <li key={e.key}><span>{e.label}</span><span className="a-lvl">{e.level}</span></li>)}</ul>}
+          {d.effects.none && <p>{d.effects.none}</p>}
+          <p className="a-note">{d.effects.note}</p>
+        </section>
+        <section className="a-block">
+          <header><h3>{d.fill.title}</h3><span>{d.fill.when}</span></header>
+          <ul className="a-lines">{d.fill.lines.map((l) => <li key={l.text} className={l.tone}>{l.text}</li>)}</ul>
+        </section>
+      </div>
     </Frame>
   );
 }

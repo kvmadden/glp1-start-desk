@@ -11,7 +11,7 @@ function ReasonsChart() {
   const W = narrow ? 358 : 640;
   const L = 0;
   const R = narrow ? 56 : 160;
-  const rowH = narrow ? 50 : 58;
+  const rowH = narrow ? 44 : 58;
   const T = 34;
   const H = T + REASONS.length * rowH + 4;
   const x = (v) => L + (v / 50) * (W - L - R);
@@ -45,7 +45,7 @@ function ReasonsChart() {
         )}
       </svg>
       <div className="a-study-source">
-        <p>{REASONS_SOURCE.text} Charts cited cost or coverage for 137 patients and shortages for 34, together 59.4% of these stops. The study cannot estimate how often starters quit.</p>
+        <p>{REASONS_SOURCE.text} The study cannot estimate how often starters quit.</p>
         <a href={REASONS_SOURCE.url} target="_blank" rel="noreferrer">{REASONS_SOURCE.title}</a>
       </div>
     </figure>
@@ -275,7 +275,6 @@ export default function Insight({ data, go }) {
           <p className="a-stand">A self-insured employer that covers GLP-1s for weight could pay pharmacies for three months of follow-up to catch and resolve refill problems.</p>
           <p className="a-stand">In Dana’s fictional case, the next strength has no prescription on file. Her pharmacist faxes the prescriber for a dose decision, then checks the reply and whether the next prescription was filled.</p>
           <a className="a-btn" href={DANA_REQUEST}>Open Dana’s refill request</a>
-          <p className="a-note">Before renewing, the employer would compare the service with usual care. The <a href="#/pilot">proposed pilot</a> checks who is on a maintenance dose at week 24 with no supply gap over 30 days.</p>
         </div>
         <ReasonsChart />
       </section>

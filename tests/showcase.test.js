@@ -20,17 +20,15 @@ describe('showcase screen', () => {
     expect(page).toContain('Ask Dana’s prescriber which dose to fill');
   });
 
-  it('shows the next-shift check on the reply and the next fill', () => {
+  it('shows the next-shift check on the reply and the next fill, and nothing more', () => {
     const entry = showcaseEntry(data);
-    expect(page).toContain('Next shift');
+    expect(page).toContain('Next-shift check');
     expect(page).toContain('Prescriber fax logged.');
     expect(page).toMatch(/checks for a reply by Nov 25, before the estimated Nov 26 runout/);
-    expect(html).toMatch(/<details class="a-method" open="">/);
-    for (const check of ['Reply and order', 'Plan approval', 'Dispensing', 'Pickup']) expect(page).toContain(check);
+    for (const check of ['Reply and order', 'Dispensing', 'Pickup']) expect(page).toContain(check);
+    for (const cut of ['Plan approval', 'Question sent', 'Demo entry', 'Side effects', 'Before the next fill', 'week 4 of 12']) expect(page).not.toContain(cut);
+    expect(html).not.toContain('class="ladder"');
     expect(entry.caseId).toBe('G-301');
-    expect(entry.question).toBe(dana.analysis.action.ask);
-    expect(page).not.toContain('Question sent');
-    expect(page).toContain('Nov 24, 2026, 1:20 PM Eastern time.');
   });
 
   it('opens from the query string or a hash route, and only then', () => {

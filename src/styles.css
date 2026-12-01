@@ -625,31 +625,67 @@ section.ladder li.quiet .ltrack i { background: var(--quiet); }
   .statement-outcome .a-chart-notes > div { grid-template-columns: 1fr; gap: 4px; }
 }
 
-/* Showcase, reached with ?showcase=1. Dana's fax beside the next shift's check, sized to fill a 1600 by 1000 frame. */
+/* Showcase, reached with ?showcase=1. One screen with no scrolling: Dana's fax beside the next shift's check. */
 .is-showcase .a-mast { position: static; }
-.is-showcase .a-mast-in { max-width: 1600px; padding: 0 64px; }
+.is-showcase .a-mast-in { max-width: 1440px; padding: 0 64px; }
 .a-mast-note { margin: 0 0 0 auto; color: var(--mute); font: 600 12px var(--sans); letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
 .is-showcase *, .is-showcase *::before, .is-showcase *::after { animation: none !important; transition: none !important; }
-.a-showcase { max-width: 1600px; width: 100%; margin: 0 auto; padding: 40px 64px; display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 64px; }
+.is-showcase main { display: flex; align-items: center; min-height: 0; }
+.a-showcase { max-width: 1440px; width: 100%; margin: 0 auto; padding: 32px 64px; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 64px; align-items: start; }
 .a-showcase-col { min-width: 0; }
-.a-showcase .a-stand { max-width: none; text-wrap: balance; font-size: 18px; margin-bottom: 24px; }
 .a-showcase-step { margin: 0 0 12px; }
-.a-showcase .a-faxwrap { margin: 0 0 8px; }
-.a-showcase .a-handoff { margin-top: 0; }
-.a-showcase .a-handoff > p, .a-showcase dd { text-wrap: pretty; }
-.a-showcase .a-handoff > p { font-size: 17px; }
-.a-showcase .a-handoff .a-chart-notes { font-size: 16px; gap: 24px; }
-.a-showcase .a-handoff .a-chart-notes > div { grid-template-columns: 9.5rem minmax(0, 1fr); }
+.a-showcase .a-dtitle { font-size: 44px; }
+.a-showcase .a-stand { max-width: none; text-wrap: balance; font-size: 18px; margin-bottom: 24px; }
 .a-showcase .a-fax { font-size: 15px; }
-.a-showcase-ladder { margin: 24px 0 0; }
-.a-showcase .a-two { margin-top: 48px; }
-.a-showcase .a-two .a-block { margin-bottom: 0; }
+.a-showcase .a-ask { font-size: 20px; }
+.a-showcase .a-handoff { margin: 0; }
+.a-showcase .a-handoff > p { font-size: 18px; line-height: 1.5; margin: 16px 0 24px; text-wrap: pretty; }
+.a-showcase-checks { font-size: 16px; gap: 24px; }
+.a-showcase-checks > div { grid-template-columns: 1fr; gap: 4px; }
+.a-showcase-checks dd { text-wrap: pretty; }
+@media (min-width: 1500px) and (min-height: 960px) {
+  .is-showcase .a-mast-in, .a-showcase { max-width: 1600px; }
+  .a-showcase .a-dtitle { font-size: 52px; }
+  .a-showcase .a-stand { font-size: 20px; }
+  .a-showcase .a-fax { font-size: 16px; padding: 32px 48px; }
+  .a-showcase .a-ask { font-size: 23px; }
+  .a-showcase .a-handoff > p { font-size: 20px; }
+  .a-showcase-checks { font-size: 18px; }
+}
 @media (max-width: 1180px) {
-  .a-showcase { grid-template-columns: 1fr; gap: 48px; padding: 32px; }
+  .a-showcase { gap: 48px; padding: 24px 32px; }
   .is-showcase .a-mast-in { padding: 0 32px; }
 }
+@media (max-width: 900px) {
+  .a-showcase { grid-template-columns: 1fr; gap: 16px; }
+  .a-showcase .a-stand, .a-showcase .a-refs, .a-showcase .a-handoff header, .a-showcase-checks { display: none; }
+  .a-showcase-next .a-showcase-step { display: none; }
+  .a-showcase .a-handoff > p { margin: 0; padding: 12px 0 0; border-top: 4px solid var(--ink); font-size: 16px; }
+}
 @media (max-width: 760px) {
-  .a-showcase { padding: 24px 16px 48px; gap: 32px; }
   .is-showcase .a-mast-in { padding: 4px 16px 0; }
   .a-mast-note { display: none; }
+  .a-showcase { padding: 16px; }
+  .a-showcase .a-dtitle { font-size: 28px; margin-bottom: 16px; }
+  .a-showcase .a-ask { font-size: 17px; }
+  .a-showcase .a-fax { padding: 16px; font-size: 13px; }
+  .a-showcase .a-fax dl { grid-template-columns: 4ch 1fr; column-gap: 12px; margin-bottom: 12px; }
+  .a-showcase .a-faxtop { margin-bottom: 8px; }
 }
+
+/* Landing: the lead fills the first screen, so the next chapter starts below the fold. */
+@media (min-height: 640px) { .a-lead { min-height: calc(100vh - 65px); min-height: calc(100svh - 65px); align-content: center; } }
+
+/* Landing on a phone: the question, the chart and the one action fit the first screen. */
+@media (max-width: 760px) {
+  .a-lead { gap: 16px; padding: 24px 0 32px; min-height: calc(100svh - 108px); }
+  .a-lead .a-leadtext { display: contents; }
+  .a-lead .a-kicker { order: 1; margin: 0; }
+  .a-lead h1 { order: 2; font-size: 34px; margin: 0; }
+  .a-lead .a-fig { order: 3; }
+  .a-lead a.a-btn { order: 4; justify-self: start; }
+  .a-lead .a-stand, .a-lead .a-study-source p { display: none; }
+  .a-lead .a-study-source { padding-top: 0; margin-top: 4px; }
+  .a-lead .a-figtitle { margin-bottom: 8px; }
+}
+
