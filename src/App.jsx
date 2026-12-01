@@ -4,6 +4,7 @@ import Insight from './ui/Insight.jsx';
 import Plans from './ui/Plans.jsx';
 import EmployerStatement from './ui/EmployerStatement.jsx';
 import Pilot from './ui/Pilot.jsx';
+import Showcase, { showcaseRequested } from './ui/Showcase.jsx';
 import { setToday } from './ui/format.js';
 import { TABS } from './ui/deskState.js';
 import { useDanaHandoff } from './ui/danaHandoff.js';
@@ -11,14 +12,18 @@ import data from './data/desk.json';
 
 setToday(data.store.today);
 
+// ?showcase=1 holds until the reader follows a link. A hash route can also carry it.
+const START_HASH = window.location.hash;
+
 const readRoute = () => {
   const [t, q] = window.location.hash.replace(/^#\/?/, '').split('?');
   const tab = t === 'today' ? 'desk' : TABS.some((x) => x.key === t) ? t : 'why';
   const params = new URLSearchParams(q);
-  return { tab, patient: params.get('p'), report: tab === 'plans' && params.get('section') === 'report' };
+  const showcase = showcaseRequested('', window.location.hash) || (showcaseRequested(window.location.search) && window.location.hash === START_HASH);
+  return { tab: showcase ? 'desk' : tab, patient: params.get('p'), report: tab === 'plans' && params.get('section') === 'report', showcase };
 };
 
-function Masthead({ tab }) {
+function Masthead({ tab, note }) {
   return (
     <header className="a-mast">
       <div className="a-mast-in">
@@ -26,6 +31,7 @@ function Masthead({ tab }) {
         <nav className="a-nav" aria-label="Sections">
           {TABS.map((t) => <a key={t.key} href={`#/${t.key}`} className={tab === t.key ? 'on' : ''} aria-current={tab === t.key ? 'page' : undefined}>{t.label}</a>)}
         </nav>
+        {note && <p className="a-mast-note">{note}</p>}
       </div>
     </header>
   );
@@ -33,7 +39,7 @@ function Masthead({ tab }) {
 
 export default function App() {
   const handoff = useDanaHandoff(data);
-  const [{ tab, patient, report }, setRoute] = useState(readRoute());
+  const [{ tab, patient, report, showcase }, setRoute] = useState(readRoute());
   useEffect(() => {
     const on = () => { setRoute(readRoute()); window.scrollTo(0, 0); };
     window.addEventListener('hashchange', on);
@@ -45,6 +51,12 @@ export default function App() {
   }, [tab, report]);
 
   const go = (t, p) => { window.location.hash = `/${t}${p ? `?p=${p}` : ''}`; };
+  if (showcase) return (
+    <div className="app is-showcase">
+      <Masthead tab={tab} note="Fictional patient. Synthetic data." />
+      <main><Showcase data={data} /></main>
+    </div>
+  );
   return (
     <div className="app">
       <Masthead tab={tab} />

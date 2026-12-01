@@ -5,7 +5,7 @@ import { Ladder, MiniLadder, Cite, useNarrow } from './bits.jsx';
 import { dateLabel, COVERAGE, USE, PRIORITY } from './format.js';
 import { BARRIERS, DANA_ID, useDesk, detailOf, headline, isPhone } from './deskState.js';
 
-function FaxHandoff({ p, handoff, heading }) {
+export function FaxHandoff({ p, handoff, heading, showcase = false }) {
   const entry = handoff.entry;
   const fill = p.fills.at(-1);
   const localTime = new Date(entry.enteredAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
@@ -19,11 +19,11 @@ function FaxHandoff({ p, handoff, heading }) {
         <div><dt>Encounter</dt><dd>{encounterDate} · {entry.role} {entry.staffId} (fictional)</dd></div>
         <div><dt>Demo entry</dt><dd><time dateTime={entry.enteredAt}>{localTime}</time> local time. The pharmacist marked this fax as sent.</dd></div>
         <div><dt>{entry.channel} to</dt><dd>{entry.recipient}</dd></div>
-        <div><dt>Question sent</dt><dd>{entry.question}</dd></div>
+        {!showcase && <div><dt>Question sent</dt><dd>{entry.question}</dd></div>}
         <div><dt>Patient contact</dt><dd>No counseling or patient response recorded for this outreach.</dd></div>
       </dl>
-      <p className="a-note">{handoff.savedInTab ? 'Reopen Dana in this tab to read the same entry.' : 'Storage is unavailable. This entry lasts until you reload or close the page.'}</p>
-      <details className="a-method">
+      {!showcase && <p className="a-note">{handoff.savedInTab ? 'Reopen Dana in this tab to read the same entry.' : 'Storage is unavailable. This entry lasts until you reload or close the page.'}</p>}
+      <details className="a-method" open={showcase || undefined}>
         <summary>What still needs verification?</summary>
         <dl className="a-chart-notes">
           <div><dt>Reply and order</dt><dd>Awaiting a reply. Document who responded, when and which dose they chose. Check for a signed prescription for the chosen dose.</dd></div>
@@ -33,6 +33,42 @@ function FaxHandoff({ p, handoff, heading }) {
         </dl>
       </details>
     </section>
+  );
+}
+
+// The fax page the pharmacist sends the prescriber.
+export function FaxSheet({ fax, gone = false }) {
+  return (
+    <div className={gone ? 'a-fax gone' : 'a-fax'}>
+      <div className="a-faxtop"><span>FAX</span><span>Page 1 of 1</span></div>
+      <dl>
+        <dt>To</dt><dd>{fax.to}</dd>
+        <dt>From</dt><dd>{fax.from}</dd>
+        <dt>Re</dt><dd>{fax.re}</dd>
+      </dl>
+      <p className="a-ask">{fax.ask}</p>
+      <p className="a-reply">{fax.reply.map((r) => <span key={r}>[ ] {r}</span>)}</p>
+      <p className="a-refs">{fax.refs}</p>
+    </div>
+  );
+}
+
+// Side effects reported so far, and what could block the next fill.
+export function EffectsAndFill({ d }) {
+  return (
+    <div className="a-two">
+      <section className="a-block">
+        <header><h3>Side effects</h3><span className={`a-tag ${d.effects.tone}`}>{d.effects.label}</span></header>
+        {d.effects.flags.length > 0 && <ul className="a-lines">{d.effects.flags.map((f) => <li key={f} className="stop">{f}</li>)}</ul>}
+        {d.effects.list.length > 0 && <ul className="a-lines">{d.effects.list.map((e) => <li key={e.key}><span>{e.label}</span><span className="a-lvl">{e.level}</span></li>)}</ul>}
+        {d.effects.none && <p>{d.effects.none}</p>}
+        <p className="a-note">{d.effects.note}</p>
+      </section>
+      <section className="a-block">
+        <header><h3>{d.fill.title}</h3><span>{d.fill.when}</span></header>
+        <ul className="a-lines">{d.fill.lines.map((l) => <li key={l.text} className={l.tone}>{l.text}</li>)}</ul>
+      </section>
+    </div>
   );
 }
 
@@ -80,17 +116,7 @@ function Detail({ p, data, desk, focused = false }) {
       {recorded && <FaxHandoff p={p} handoff={desk.handoff} heading={receiptHeading} />}
       {d.fax && !recorded && (
         <div className="a-faxwrap">
-          <div className={d.isDone ? 'a-fax gone' : 'a-fax'}>
-            <div className="a-faxtop"><span>FAX</span><span>Page 1 of 1</span></div>
-            <dl>
-              <dt>To</dt><dd>{d.fax.to}</dd>
-              <dt>From</dt><dd>{d.fax.from}</dd>
-              <dt>Re</dt><dd>{d.fax.re}</dd>
-            </dl>
-            <p className="a-ask">{d.fax.ask}</p>
-            <p className="a-reply">{d.fax.reply.map((r) => <span key={r}>[ ] {r}</span>)}</p>
-            <p className="a-refs">{d.fax.refs}</p>
-          </div>
+          <FaxSheet fax={d.fax} gone={d.isDone} />
           {d.isDone && <span className="a-stamp">SENT {d.doneAt}</span>}
         </div>
       )}
@@ -120,19 +146,7 @@ function Detail({ p, data, desk, focused = false }) {
           <div><dt>Missed dose</dt><dd>{d.missedRule} <Cite c={d.missedCite} /></dd></div>
         </dl>
       </section>
-      <div className="a-two">
-        <section className="a-block">
-          <header><h3>Side effects</h3><span className={`a-tag ${d.effects.tone}`}>{d.effects.label}</span></header>
-          {d.effects.flags.length > 0 && <ul className="a-lines">{d.effects.flags.map((f) => <li key={f} className="stop">{f}</li>)}</ul>}
-          {d.effects.list.length > 0 && <ul className="a-lines">{d.effects.list.map((e) => <li key={e.key}><span>{e.label}</span><span className="a-lvl">{e.level}</span></li>)}</ul>}
-          {d.effects.none && <p>{d.effects.none}</p>}
-          <p className="a-note">{d.effects.note}</p>
-        </section>
-        <section className="a-block">
-          <header><h3>{d.fill.title}</h3><span>{d.fill.when}</span></header>
-          <ul className="a-lines">{d.fill.lines.map((l) => <li key={l.text} className={l.tone}>{l.text}</li>)}</ul>
-        </section>
-      </div>
+      <EffectsAndFill d={d} />
     </Frame>
   );
 }

@@ -624,3 +624,33 @@ html, body { background: #ffffff; }
   .statement-count strong { font-size: 32px; }
   .statement-outcome .a-chart-notes > div { grid-template-columns: 1fr; gap: 4px; }
 }
+
+/* Showcase, reached with ?showcase=1. Dana's fax beside the next shift's check, sized to fill a 1600 by 1000 frame. */
+.is-showcase .a-mast { position: static; }
+.is-showcase .a-mast-in { max-width: 1600px; padding: 0 64px; }
+.a-mast-note { margin: 0 0 0 auto; color: var(--mute); font: 600 12px var(--sans); letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
+.is-showcase *, .is-showcase *::before, .is-showcase *::after { animation: none !important; transition: none !important; }
+.a-showcase { max-width: 1600px; width: 100%; margin: 0 auto; padding: 40px 64px; display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 64px; }
+.a-showcase-col { min-width: 0; }
+.a-showcase .a-stand { max-width: none; text-wrap: balance; font-size: 18px; margin-bottom: 24px; }
+.a-showcase-step { margin: 0 0 12px; }
+.a-showcase .a-faxwrap { margin: 0 0 8px; }
+.a-showcase .a-handoff { margin-top: 0; }
+.a-showcase .a-handoff > p, .a-showcase dd { text-wrap: pretty; }
+.a-showcase .a-handoff > p { font-size: 17px; }
+.a-showcase .a-handoff .a-chart-notes { font-size: 16px; gap: 24px; }
+.a-showcase .a-handoff .a-chart-notes > div { grid-template-columns: 9.5rem minmax(0, 1fr); }
+.a-showcase .a-fax { font-size: 15px; }
+.a-showcase-ladder { margin: 24px 0 0; }
+.a-showcase svg.ladder { border-top: 0; padding-top: 0; margin: 0; }
+.a-showcase .a-two { margin-top: 48px; }
+.a-showcase .a-two .a-block { margin-bottom: 0; }
+@media (max-width: 1180px) {
+  .a-showcase { grid-template-columns: 1fr; gap: 48px; padding: 32px; }
+  .is-showcase .a-mast-in { padding: 0 32px; }
+}
+@media (max-width: 760px) {
+  .a-showcase { padding: 24px 16px 48px; gap: 32px; }
+  .is-showcase .a-mast-in { padding: 4px 16px 0; }
+  .a-mast-note { display: none; }
+}
