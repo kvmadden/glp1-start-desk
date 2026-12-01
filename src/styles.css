@@ -484,18 +484,18 @@ html, body { background: #ffffff; }
 @media (max-width: 1023px) { .app .parrow { padding-top: 0; align-self: center; } }
 
 /* employer page: the price from both sides, the verdict, who pays and coverage. Pilot: step 1. */
-.ladder { margin: 0 0 48px; border-top: 4px solid var(--ink); padding-top: 12px; }
-.ladder h2 { margin: 0 0 4px; }
-.ladder ol { list-style: none; padding: 0; margin: 24px 0 16px; display: flex; flex-direction: column; gap: 16px; }
-.ladder li { display: grid; grid-template-columns: minmax(200px, 340px) 1fr 128px; gap: 24px; align-items: center; }
+section.ladder { margin: 0 0 48px; border-top: 4px solid var(--ink); padding-top: 12px; }
+section.ladder h2 { margin: 0 0 4px; }
+section.ladder ol { list-style: none; padding: 0; margin: 24px 0 16px; display: flex; flex-direction: column; gap: 16px; }
+section.ladder li { display: grid; grid-template-columns: minmax(200px, 340px) 1fr 128px; gap: 24px; align-items: center; }
 .lname { display: flex; flex-direction: column; gap: 2px; }
 .lname b { font-weight: 600; font-size: 16px; }
 .lname small { color: var(--mute); font-size: 13px; line-height: 1.4; }
 .ltrack { height: 24px; background: var(--tint); }
 .ltrack i { display: block; height: 100%; background: var(--ink); transform-origin: left; animation: grow 700ms var(--ease) both; }
-.ladder li.value .ltrack i { background: var(--money); }
-.ladder li.value b, .ladder li.value .lval { color: var(--money); }
-.ladder li.quiet .ltrack i { background: var(--quiet); }
+section.ladder li.value .ltrack i { background: var(--money); }
+section.ladder li.value b, section.ladder li.value .lval { color: var(--money); }
+section.ladder li.quiet .ltrack i { background: var(--quiet); }
 .lval { font-family: var(--serif); font-size: 22px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .verdict { font-family: var(--serif); font-size: 20px; line-height: 1.45; margin: 8px 0 16px; max-width: 860px; border-left: 4px solid var(--money); padding-left: 16px; }
 .whopays { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin: 0 0 48px; }
@@ -518,7 +518,7 @@ html, body { background: #ffffff; }
 .s1stop { margin: 0; font-size: 17px; line-height: 1.5; padding: 12px 16px; background: var(--money-soft); }
 .thenlabel { margin: 0 0 12px; }
 @media (max-width: 760px) {
-  .ladder li { grid-template-columns: 1fr 96px; gap: 6px 12px; }
+  section.ladder li { grid-template-columns: 1fr 96px; gap: 6px 12px; }
   .lname { grid-column: 1 / -1; }
   .lval { font-size: 18px; }
   .verdict { font-size: 18px; }
@@ -623,4 +623,120 @@ html, body { background: #ffffff; }
   .statement-books section + section { border-left: 0; border-top: 1px solid var(--rule); }
   .statement-count strong { font-size: 32px; }
   .statement-outcome .a-chart-notes > div { grid-template-columns: 1fr; gap: 4px; }
+}
+
+/* Stage: a one-screen layout with no scrolling. Dana's request (#/desk?p=G-301) and the showcase (?showcase=1)
+   both use it. The fax sits on the left and its next step on the right, and both stretch to the bottom of the frame. */
+.is-stage .a-mast { position: static; }
+.is-stage .a-mast-in { max-width: 1440px; padding: 0 64px; }
+.a-mast-note { margin: 0 0 0 auto; color: var(--mute); font: 600 12px var(--sans); letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
+.is-stage .a-showcase *, .is-stage .a-showcase *::before, .is-stage .a-showcase *::after { animation: none !important; transition: none !important; }
+.is-stage main { display: flex; }
+.a-stage { max-width: 1440px; width: 100%; margin: 0 auto; padding: 48px 64px 32px; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 64px; align-items: start; }
+.a-stage-col { min-width: 0; }
+.a-stage-step { margin: 0 0 12px; }
+.a-stage .a-case-label { margin: 0 0 12px; }
+.a-stage .a-dtitle { font-size: 44px; margin-bottom: 12px; }
+.a-stage .a-stand { max-width: none; text-wrap: balance; font-size: 18px; margin-bottom: 24px; }
+.a-stage .a-faxwrap { margin: 0; }
+.a-stage .a-handoff { margin: 0; }
+.a-stage .a-handoff > p[role="status"] { font-size: 18px; line-height: 1.5; margin: 16px 0 24px; text-wrap: pretty; }
+.a-stage dd { text-wrap: pretty; }
+.a-showcase-checks { font-size: 16px; gap: 24px; }
+.a-showcase-checks > div { grid-template-columns: 1fr; gap: 4px; }
+.a-next-lead { font-size: 18px; line-height: 1.5; margin: 16px 0 24px; text-wrap: pretty; }
+.a-next-act { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; padding-bottom: 24px; border-bottom: 1px solid var(--rule); }
+.a-next-act .a-note { margin: 0; }
+.a-more { margin: 16px 0 0; }
+.a-more[open] { margin-bottom: 16px; }
+.a-more .a-block:first-of-type { margin-top: 16px; }
+.a-next-links { display: flex; flex-wrap: wrap; gap: 0 24px; }
+.a-next-then { margin: 24px 0 12px; }
+.a-next-checks > div { grid-template-columns: 1fr; gap: 4px; }
+.a-stage .a-stamp { top: auto; bottom: 112px; right: 48px; }
+.a-next-links a { display: inline-flex; align-items: center; min-height: 44px; }
+@media (min-width: 1181px) and (min-height: 860px) {
+  .a-stage { align-items: stretch; }
+  .a-stage-col { display: flex; flex-direction: column; }
+  .a-stage .a-faxwrap { flex: 1; display: flex; flex-direction: column; }
+  .a-stage .a-fax { flex: 1; display: flex; flex-direction: column; font-size: 16px; padding: 24px 48px; }
+  .a-stage .a-faxtop { margin-bottom: 16px; }
+  .a-stage .a-fax dl { margin-bottom: 16px; }
+  .a-stage .a-ask { font-size: 21px; margin-bottom: 16px; }
+  .a-stage .a-reply { flex-direction: column; gap: 12px; margin: 0 0 24px; font-size: 1.1em; color: var(--ink); }
+  .a-stage .a-refs { margin-top: auto; font-size: 14px; padding-top: 12px; }
+  .a-stage .a-dtitle { font-size: 48px; }
+  .a-stage .a-stand { font-size: 19px; margin-bottom: 24px; }
+  .a-stage .a-handoff header h3, .a-next header h3 { font-size: 26px; }
+  .a-stage .a-handoff > p[role="status"], .a-next-lead { font-size: 20px; }
+  .a-next-checks { font-size: 17px; }
+  .a-showcase .a-handoff { flex: 1; border-bottom: 1px solid var(--rule); }
+  .a-showcase-checks { font-size: 18px; gap: 32px; }
+  .a-showcase-checks dt { font-size: 20px; }
+  .a-dana .a-stage-next > :first-child { flex: 1; }
+}
+@media (min-width: 1500px) and (min-height: 960px) {
+  .is-stage .a-mast-in, .a-stage { max-width: 1600px; }
+  .a-stage .a-dtitle { font-size: 56px; }
+  .a-stage .a-fax { font-size: 17px; }
+  .a-stage .a-ask { font-size: 25px; }
+  .a-stage .a-handoff > p[role="status"], .a-next-lead { font-size: 21px; }
+  .a-showcase-checks { font-size: 19px; }
+}
+@media (max-width: 1180px) {
+  .a-stage { gap: 48px; padding: 24px 32px; }
+  .is-stage .a-mast-in { padding: 0 32px; }
+}
+@media (max-width: 900px) {
+  .a-stage { grid-template-columns: 1fr; gap: 16px; }
+  .a-showcase .a-stand, .a-showcase .a-refs, .a-showcase .a-handoff header, .a-showcase-checks { display: none; }
+  .a-showcase .a-stage-next .a-stage-step { display: none; }
+  .a-showcase .a-handoff > p[role="status"] { margin: 0; padding: 12px 0 0; border-top: 4px solid var(--ink); font-size: 16px; }
+  .a-dana .a-stand, .a-dana .a-refs, .a-dana .a-next-cite { display: none; }
+  .a-dana .a-next header, .a-dana .a-handoff header { display: none; }
+  .a-dana .a-next, .a-dana .a-handoff { border-top: 4px solid var(--ink); padding-top: 12px; }
+  .a-dana .a-next-lead, .a-dana .a-handoff > p[role="status"] { margin: 0 0 12px; font-size: 16px; }
+  .a-dana .a-next-then, .a-dana .a-next-checks { display: none; }
+  .a-dana .a-next-act { padding-bottom: 0; border-bottom: 0; }
+  .a-dana .a-more, .a-dana .a-handoff .a-method { margin: 0; }
+  .a-dana .a-next, .a-dana .a-handoff { margin-bottom: 0; }
+  .a-dana .a-next-links a[href="#/desk"], .a-dana .a-next-links a[href="#/pilot"] { display: none; }
+}
+@media (max-width: 760px) {
+  .is-stage .a-mast-in { padding: 4px 16px 0; }
+  .a-mast-note { display: none; }
+  .a-stage { padding: 16px; }
+  .a-stage .a-dtitle { font-size: 28px; margin-bottom: 12px; }
+  .a-stage .a-ask { font-size: 17px; }
+  .a-stage .a-fax { padding: 16px; font-size: 13px; }
+  .a-stage .a-fax dl { grid-template-columns: 4ch 1fr; column-gap: 12px; margin-bottom: 12px; }
+  .a-stage .a-faxtop { margin-bottom: 8px; }
+  .a-stage .a-case-label { margin-bottom: 8px; }
+  .a-stage .a-stamp { top: -12px; bottom: auto; right: 8px; font-size: 14px; padding: 4px 8px; }
+}
+
+/* Landing: the lead fills the first screen, so the next chapter starts below the fold. */
+@media (min-height: 640px) { .a-lead { min-height: calc(100vh - 65px); min-height: calc(100svh - 65px); align-content: start; } }
+@media (min-width: 1181px) and (min-height: 860px) {
+  .a-lead h1 { font-size: 62px; }
+  .a-lead .a-stand { font-size: 20px; max-width: none; }
+  .a-lead .a-figtitle { font-size: 17px; }
+}
+@media (min-width: 1500px) and (min-height: 960px) {
+  .a-insight { max-width: 1600px; padding: 0 64px; }
+  .a-lead h1 { font-size: 76px; }
+  .a-lead .a-stand { font-size: 21px; }
+}
+
+/* Landing on a phone: the question, the chart and the one action fit the first screen. */
+@media (max-width: 760px) {
+  .a-lead { gap: 16px; padding: 24px 0 32px; min-height: calc(100svh - 108px); }
+  .a-lead .a-leadtext { display: contents; }
+  .a-lead .a-kicker { order: 1; margin: 0; }
+  .a-lead h1 { order: 2; font-size: 34px; margin: 0; }
+  .a-lead .a-fig { order: 3; }
+  .a-lead a.a-btn { order: 4; justify-self: start; }
+  .a-lead .a-stand, .a-lead .a-study-source p { display: none; }
+  .a-lead .a-study-source { padding-top: 0; margin-top: 4px; }
+  .a-lead .a-figtitle { margin-bottom: 8px; }
 }

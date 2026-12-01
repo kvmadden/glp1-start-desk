@@ -3,7 +3,7 @@ import { useRef, useState } from 'react';
 export const DANA_ID = 'G-301';
 const STAFF = 'RPh-07';
 
-function newEntry(patient, day, enteredAt) {
+export function newEntry(patient, day, enteredAt) {
   return {
     eventId: [patient.id, day, 'prescriber-fax'].join('/'),
     caseId: patient.id,
