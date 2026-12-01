@@ -26,8 +26,9 @@ describe.skipIf(!pw)('showcase fits one screen', () => {
   }, 60000);
   afterAll(async () => {
     await browser?.close();
-    await server?.close();
-  });
+    // A dev server can hold idle sockets open, so do not wait on its close forever.
+    await Promise.race([server?.close(), new Promise((done) => setTimeout(done, 5000))]);
+  }, 20000);
 
   for (const [width, height] of SIZES) {
     it(`has no vertical scroll at ${width} by ${height}`, async () => {
