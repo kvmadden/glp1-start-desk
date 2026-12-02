@@ -172,7 +172,7 @@ function BreakStrip({ data, go }) {
           {weekTicks.map((d) => (
             <g key={d}>
               <line x1={x(d)} x2={x(d)} y1={T - 6} y2={H} className="a-grid" />
-              <text x={x(d)} y={T - 14} className="a-tick" textAnchor={d === horizon ? 'end' : d === 0 ? 'start' : 'middle'}>{d === 0 ? 'Today' : dateLabel(d)}</text>
+              <text x={x(d)} y={T - 14} className="a-tick" textAnchor={d === horizon ? 'end' : d === 0 ? 'start' : 'middle'}>{d === 0 ? `Today, ${dateLabel(0)}` : dateLabel(d)}</text>
             </g>
           ))}
           {BREAK_LANES.map((ln, i) => {
