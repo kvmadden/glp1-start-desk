@@ -11,7 +11,7 @@ const money = (x) => `${x < 0 ? '-' : ''}$${Math.round(Math.abs(x)).toLocaleStri
 const ASSUMED = [
   [`${REPLAY.hours} hours`, 'A cap on the baseline replay and time study. Not a measured workload'],
   [`${PILOT.stores} stores`, `Sized so a true eight-point lift clears the six-point bar about ${Math.round(100 * P8.pScale)}% of the time, on an assumed ${Math.round(100 * PILOT.baseline)}% baseline`],
-  [`Month ${PILOT.decisionMonth}`, `Setup in month ${CASH.setupMonth}, enrollment in months ${CASH.setupMonth + 1} to ${CASH.setupMonth + PILOT.enrollmentMonths}, then ${PILOT.outcomeWeek} weeks and time for claims to settle`],
+  [`Month ${PILOT.decisionMonth}`, `Setup in month ${CASH.setupMonth}, enrollment in months ${CASH.setupMonth + 1} to ${CASH.setupMonth + PILOT.enrollmentMonths}, then ${PILOT.outcomeWeek} weeks. The last starts reach week ${PILOT.outcomeWeek} during month ${PILOT.decisionMonth}, so the read leaves little room for the claims lag and moves later if claims are not in`],
   [`$${TARGET} a month`, `A proposed fee, set above a $${FLOOR.toFixed(2)} break-even floor computed from assumed costs`],
   [`${Math.round(100 * PILOT.oneSided)}% confidence`, 'The level used in the stop rule. A design choice to agree with the buyer'],
 ];

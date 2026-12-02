@@ -50,6 +50,13 @@ function verdict(price, lift, w) {
   return `At ${p} and a ${lift}-point lift, the proxy is ${money2(Math.round(w.maxFee * 100) / 100)} per paid month. ${lift >= w.liftNeeded ? 'It exceeds the fee.' : 'It is below the fee.'} This reclassifies drug spend. It does not save that amount or establish a renewal price.`;
 }
 
+export function feeLine() {
+  const estimate = Math.round(AT_TARGET_LIFT.maxFee * 100) / 100;
+  return estimate > TARGET
+    ? `At ${money0(TARGET)} a month the value must exceed the fee. The current estimate is ${money2(estimate)}, so it clears on this proxy.`
+    : `At ${money0(TARGET)} a month the value must exceed the fee. The current estimate is ${money2(estimate)}, so the pilot tests whether it clears.`;
+}
+
 function Ladder() {
   return (
     <section className="ladder" aria-label="The price from both sides">
@@ -64,6 +71,8 @@ function Ladder() {
           </li>
         ))}
       </ol>
+      {/* The estimate against the fee in one plain line (Kevin, 2 Dec 2026). Both numbers come from the model, untuned. */}
+      <p className="verdict plain-verdict">{feeLine()}</p>
       <dl className="a-chart-notes">
         <div><dt>Labor cost</dt><dd>Median hourly pay is divided by 0.70 using the private-industry average wage share as a benefits allowance.
           <div className="a-wage-sources"><a href={SRC.rph.url} {...ext}>{SRC.rph.text}</a><a href={SRC.tech.url} {...ext}>{SRC.tech.text}</a><a href={SRC.ecec.url} {...ext}>{SRC.ecec.text}</a></div>
