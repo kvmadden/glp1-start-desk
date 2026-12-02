@@ -115,3 +115,15 @@ describe('rendered employer and test explanations', () => {
     for (const s of ['$25.39', 'about $23', '7.9', '17.1-point lift', '80.1% chance to Scale', '4 points or more', 'waste alone covers', 'stop paying for doses', 'week 12 rate']) expect(plans + pilot, s).not.toContain(s);
   });
 });
+
+describe('the estimate against the fee, said plainly', () => {
+  it('says the six-point estimate sits under the $30 fee, with the model figures', async () => {
+    const { feeLine } = await import('../src/ui/Plans.jsx');
+    expect(TARGET).toBe(30);
+    expect(feeLine()).toBe('At $30 a month the value must exceed the fee. The current estimate is $28.45, so the pilot tests whether it clears.');
+    expect(text(Plans)).toContain(feeLine());
+  });
+  it('labels the month 16 read with the claims lag', () => {
+    expect(text(Pilot)).toContain('so the read leaves little room for the claims lag and moves later if claims are not in');
+  });
+});
