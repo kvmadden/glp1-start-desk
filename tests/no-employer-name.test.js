@@ -6,7 +6,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 const root = new URL('..', import.meta.url).pathname;
-const NAMES = /\b(CVS|Caremark|Aetna|Omnicare|MinuteClinic|Health100)\b/i;
+const NAMES = /\b(CVS|Caremark|Aetna|Omnicare|MinuteClinic|Health100|Pharmacy Evolution|Heart Health|RxIO|District Desk)\b/i;
 const SKIP = ['node_modules', '.git', 'dist', '.vercel', '.claude', 'tests', 'data', 'eval'];
 
 function walk(dir, out = []) {

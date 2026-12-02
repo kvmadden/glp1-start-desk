@@ -160,7 +160,7 @@ export default function Plans() {
           <div><span className="big mono">{REPLAY.hours} hours</span><span className="sub">within the existing budget for the baseline review, about {money0(REPLAY.budget)}</span></div>
         </div>
         <h2>Before funding the test</h2>
-        <p>The head of Pharmacy Evolution and Finance would review prior claims, time the work and agree on terms with a self-insured employer or its PBM. The fees, volumes and effects are planning assumptions. The service has no measured outcomes.</p>
+        <p>A pharmacy program lead and Finance would review prior claims, time the work and agree on terms with a self-insured employer or its PBM. The fees, volumes and effects are planning assumptions. The service has no measured outcomes.</p>
         <p>More starts reaching maintenance may mean more drug spend. Test the proposed fee against the employer’s coverage rules and spend cap. Lower medical costs are not assumed.</p>
         <div className="offset">
           <p className="sub">Estimated difference in annual total cost growth from baseline, GLP-1 starters versus matched controls (2025 dollars per member)</p>

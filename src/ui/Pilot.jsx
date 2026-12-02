@@ -45,7 +45,7 @@ const CARDS = [
   { title: 'Guardrails and responsibility', lines: [
     'Proposed wait limits: median no more than two minutes worse than usual care, peak-hour 90th percentile no more than five minutes worse',
     'Any red flag without same-day prescriber contact stops enrollment for clinical review. Every dose decision stays with the prescriber',
-    'Both arms retain usual counseling. The head of Pharmacy Evolution would own test and rollout decisions with Finance sign-off',
+    'Both arms retain usual counseling. A pharmacy program lead would own test and rollout decisions with Finance sign-off',
   ] },
 ];
 
