@@ -45,7 +45,7 @@ function ReasonsChart() {
         )}
       </svg>
       <div className="a-study-source">
-        <p>{REASONS_SOURCE.text} The study cannot estimate how often starters quit.</p>
+        <p>{REASONS_SOURCE.text} The study cannot estimate how often starters quit, and it does not list a missing prescription as a reason. The pilot’s claims replay would count those first.</p>
         <a href={REASONS_SOURCE.url} target="_blank" rel="noreferrer">{REASONS_SOURCE.title}</a>
       </div>
     </figure>
@@ -272,8 +272,8 @@ export default function Insight({ data, go }) {
         <div className="a-leadtext">
           <p className="a-kicker">The first 12 weeks</p>
           <h1>Could pharmacist follow-up <em>prevent a missed GLP-1 refill?</em></h1>
-          <p className="a-stand">A self-insured employer that covers GLP-1s for weight could pay pharmacies for three months of follow-up to catch and resolve refill problems.</p>
-          <p className="a-stand">In Dana’s fictional case, the next strength has no prescription on file. Her pharmacist faxes the prescriber for a dose decision, then checks the reply and whether the next prescription was filled.</p>
+          <p className="a-stand">A self-insured employer that covers GLP-1s for weight already pays for starts that stop before a maintenance dose. It could pay pharmacies for three months of follow-up before a savings card ends, an approval lapses or a prescription runs out.</p>
+          <p className="a-stand">In Dana’s fictional case, the next strength has no prescription on file. Her pharmacist faxes the prescriber for a dose decision, then checks the reply and the next fill.</p>
           <a className="a-btn" href={DANA_REQUEST}>Open Dana’s refill request</a>
         </div>
         <ReasonsChart />

@@ -512,6 +512,9 @@ section.ladder li.quiet .ltrack i { background: var(--quiet); }
 .cdot.now { background: var(--money); }
 .cval { text-align: right; font-size: 15px; }
 .csrc { grid-column: 1 / -1; font-size: 13px; color: var(--mute); min-height: 44px; display: inline-flex; align-items: center; justify-self: start; }
+.assumed { border-top: 1px solid var(--rule); padding-top: 16px; margin: 0 0 48px; max-width: 900px; }
+.assumed h2 { margin: 0 0 16px; }
+.assumed .a-note { margin-top: 16px; }
 .step1 { border-top: 4px solid var(--money); padding-top: 12px; margin: 0 0 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 48px; align-items: start; }
 .step1 .s1head { grid-column: 1 / -1; }
 .step1 h2 { margin: 0 0 8px; }

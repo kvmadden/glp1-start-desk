@@ -151,7 +151,7 @@ export default function Plans() {
       <section className="planlead">
         <p className="eyebrow">For employers</p>
         <h1>Would 12 weeks of <span className="hl">pharmacist follow-up</span> earn renewal?</h1>
-        <p className="lede">A self-insured employer that already covers GLP-1s for weight could pay pharmacies to follow up with members starting treatment. In one fictional case, the pharmacist faxes the prescriber about <a href={DANA_REQUEST}>Dana’s missing prescription</a> before her refill is due.</p>
+        <p className="lede">A self-insured employer that already covers GLP-1s for weight pays for every start, including those that stop before a maintenance dose. It could pay pharmacies to follow up with members starting treatment. In one fictional case, the pharmacist faxes the prescriber about <a href={DANA_REQUEST}>Dana’s missing prescription</a> before her refill is due.</p>
         <p>The <a href="#/pilot">proposed pilot</a> would compare follow-up with usual care across all eligible starts. To renew, the share on a maintenance dose at week 24 with no supply gap over 30 days must be at least {LIFT.pilotTarget} percentage points higher with follow-up. Signed terms must fit the employer’s spend cap, and safety and pharmacy finances must pass review.</p>
         <StatementLink />
         <div className="calcout">
