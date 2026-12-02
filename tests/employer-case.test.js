@@ -109,7 +109,7 @@ describe('rendered employer and test explanations', () => {
     expect(plans).not.toContain('0.177');
   });
   it('keeps timing, missingness and contract gates next to the effect bar', () => {
-    for (const s of ['Week-24 outcome', '1,380 eligible', '1,104 enrolled', '3,312 paid months', 'including refusals', 'adverse missingness', 'at least six points', '50.0%', '80.1%', '78.4%', '$150 per eligible', '10% higher labor', 'month 16', 'month 17', 'month 23', 'clinically validated']) expect(pilot, s).toContain(s);
+    for (const s of ['Week-24 outcome', '1,380 eligible', '1,104 enrolled', '3,312 paid months', 'including refusals', 'every missing result is counted against follow-up', 'at least six percentage points', 'Five planning assumptions, not results', '120 hours', '92 stores', 'Month 16', '$30 a month', '80% confidence', 'cannot rule out zero benefit', '50.0%', '80.1%', '78.4%', '$150 per eligible', '10% higher labor', 'month 16', 'month 17', 'month 23', 'clinically validated']) expect(pilot, s).toContain(s);
   });
   it('does not retain the retired economics, power claim or savings pitch', () => {
     for (const s of ['$25.39', 'about $23', '7.9', '17.1-point lift', '80.1% chance to Scale', '4 points or more', 'waste alone covers', 'stop paying for doses', 'week 12 rate']) expect(plans + pilot, s).not.toContain(s);

@@ -151,7 +151,7 @@ export default function Plans() {
       <section className="planlead">
         <p className="eyebrow">For employers</p>
         <h1>Would 12 weeks of <span className="hl">pharmacist follow-up</span> earn renewal?</h1>
-        <p className="lede">A self-insured employer that already covers GLP-1s for weight could pay pharmacies to follow up with members starting treatment. In one fictional case, the pharmacist faxes the prescriber about <a href={DANA_REQUEST}>Dana’s missing prescription</a> before her refill is due.</p>
+        <p className="lede">A self-insured employer that already covers GLP-1s for weight pays for every start, including those that stop before a maintenance dose. It could pay pharmacies to follow up with members starting treatment. In one fictional case, the pharmacist faxes the prescriber about <a href={DANA_REQUEST}>Dana’s missing prescription</a> before her refill is due.</p>
         <p>The <a href="#/pilot">proposed pilot</a> would compare follow-up with usual care across all eligible starts. To renew, the share on a maintenance dose at week 24 with no supply gap over 30 days must be at least {LIFT.pilotTarget} percentage points higher with follow-up. Signed terms must fit the employer’s spend cap, and safety and pharmacy finances must pass review.</p>
         <StatementLink />
         <div className="calcout">
@@ -160,7 +160,7 @@ export default function Plans() {
           <div><span className="big mono">{REPLAY.hours} hours</span><span className="sub">within the existing budget for the baseline review, about {money0(REPLAY.budget)}</span></div>
         </div>
         <h2>Before funding the test</h2>
-        <p>The head of Pharmacy Evolution and Finance would review prior claims, time the work and agree on terms with a self-insured employer or its PBM. The fees, volumes and effects are planning assumptions. The service has no measured outcomes.</p>
+        <p>A pharmacy program lead and Finance would review prior claims, time the work and agree on terms with a self-insured employer or its PBM. The fees, volumes and effects are planning assumptions. The service has no measured outcomes.</p>
         <p>More starts reaching maintenance may mean more drug spend. Test the proposed fee against the employer’s coverage rules and spend cap. Lower medical costs are not assumed.</p>
         <div className="offset">
           <p className="sub">Estimated difference in annual total cost growth from baseline, GLP-1 starters versus matched controls (2025 dollars per member)</p>

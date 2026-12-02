@@ -19,6 +19,15 @@ describe('the next-break timeline', () => {
     expect(item('G-308')).toContain('Hold today (Nov 24).');
     expect(item('G-308')).not.toContain('Next fill');
   });
+  it('dates the first tick, so no later tick can be read as today', () => {
+    const patients = buildPatients().map(p => ({ ...p, analysis: analyze(p, 0) }));
+    const data = { order: patients.map(p => p.id), patients: Object.fromEntries(patients.map(p => [p.id, p])) };
+    const html = renderToStaticMarkup(React.createElement(Insight, { data }));
+    const strip = html.match(/<svg[^>]*class="a-strip".*?<\/svg>/s)[0];
+    const ticks = [...strip.matchAll(/class="a-tick"[^>]*>([^<]*)</g)].map(m => m[1]);
+    expect(ticks.slice(0, 2)).toEqual(['Today, Nov 24', 'Dec 1']);
+    expect(html).toContain('Today <span>(Nov 24)</span>');
+  });
   it('uses the day supply runs out, and today for an urgent clinical call or an existing gap', () => {
     expect(breakOf(state('refill', 2))).toEqual({ key: 'gap', day: 2 });
     expect(breakOf(state('restart', -7))).toEqual({ key: 'gap', day: 0 });

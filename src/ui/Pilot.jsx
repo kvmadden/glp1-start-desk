@@ -1,12 +1,20 @@
 import { StatementLink } from './EmployerStatement.jsx';
 import React from 'react';
-import { CASH, COHORT, MINUTES, PILOT, PLAN_AT_TARGET, REPLAY, TARGET, power } from '../engine/employerCase.js';
+import { CASH, COHORT, FLOOR, MINUTES, PILOT, PLAN_AT_TARGET, REPLAY, TARGET, power } from '../engine/employerCase.js';
 
 const P = power();
 const P8 = power({ ...PILOT, target: PILOT.baseline + 0.08 });
 const THIN = power({ ...PILOT, target: PILOT.baseline + 0.08, perStore: 24 });
 const pct = (x) => `${(100 * x).toFixed(1)}%`;
 const money = (x) => `${x < 0 ? '-' : ''}$${Math.round(Math.abs(x)).toLocaleString('en-US')}`;
+// The numbers a reader meets on this page before any of them is measured, each with its basis.
+const ASSUMED = [
+  [`${REPLAY.hours} hours`, 'A cap on the baseline replay and time study. Not a measured workload'],
+  [`${PILOT.stores} stores`, `Sized so a true eight-point lift clears the six-point bar about ${Math.round(100 * P8.pScale)}% of the time, on an assumed ${Math.round(100 * PILOT.baseline)}% baseline`],
+  [`Month ${PILOT.decisionMonth}`, `Setup in month ${CASH.setupMonth}, enrollment in months ${CASH.setupMonth + 1} to ${CASH.setupMonth + PILOT.enrollmentMonths}, then ${PILOT.outcomeWeek} weeks and time for claims to settle`],
+  [`$${TARGET} a month`, `A proposed fee, set above a $${FLOOR.toFixed(2)} break-even floor computed from assumed costs`],
+  [`${Math.round(100 * PILOT.oneSided)}% confidence`, 'The level used in the stop rule. A design choice to agree with the buyer'],
+];
 const STEP1 = [
   'With approved access, replay eligible employer or PBM starts by first-fill store. Use enough claims runout for week 24, the same maintenance and 30-day gap rules, and adverse missing-outcome scenarios',
   'Replace the assumed 40% baseline, 0.02 within-store correlation and five eligible starts per store per month with measured values. Check volume, fixable failures and power before recruiting stores',
@@ -29,15 +37,15 @@ const CARDS = [
     'The employer would receive aggregate outreach counts, spending and week-24 results for all eligible starts versus usual care. Pharmacies document counseling separately and bill by enrolled member-month',
   ] },
   { title: 'Decision at month 16', lines: [
-    'Continue only with at least six points of observed lift, including under adverse missingness, and signed terms that fit the employer spend cap',
+    'Continue only if follow-up stores beat usual care by at least six percentage points, even when every missing result is counted against follow-up, and signed terms fit the employer spend cap',
     'Use actual net drug-spend differences plus service fees. The illustrative cap is $150 per eligible start. Both test and renewal pricing must fit the signed cap',
-    'Require wait and safety guardrails, contracted volume and nonnegative dated pharmacy NPV using actual test cash and signed future prices, in base and 10% higher labor cases',
-    'Stop on a wait or safety breach or a negative 80% one-sided lower bound. Otherwise hold rollout and change the test or terms',
+    'Require wait and safety guardrails, contracted volume and a pharmacy that at least breaks even over the plan, using actual test cash and signed future prices, at measured labor and at 10% higher labor',
+    'Stop on a wait or safety breach, or if the result cannot rule out zero benefit at 80% confidence. Anything in between holds the rollout and changes the test or terms',
   ] },
   { title: 'Guardrails and responsibility', lines: [
     'Proposed wait limits: median no more than two minutes worse than usual care, peak-hour 90th percentile no more than five minutes worse',
     'Any red flag without same-day prescriber contact stops enrollment for clinical review. Every dose decision stays with the prescriber',
-    'Both arms retain usual counseling. The head of Pharmacy Evolution would own test and rollout decisions with Finance sign-off',
+    'Both arms retain usual counseling. A pharmacy program lead would own test and rollout decisions with Finance sign-off',
   ] },
 ];
 
@@ -49,6 +57,11 @@ export default function Pilot() {
         <h1>Start with a baseline replay. <span className="hl">Fund the test separately.</span></h1>
         <p className="lede">Reserve {REPLAY.hours} hours within the existing budget, about {money(REPLAY.budget)} at the loaded pharmacist rate. Finance checks the staffing mix. The replay can stop the idea before a {money(PLAN_AT_TARGET.cashToDecision)} net test commitment.</p>
         <StatementLink />
+      </section>
+      <section className="assumed" aria-labelledby="assumed-title">
+        <h2 id="assumed-title">Five planning assumptions, not results</h2>
+        <dl className="a-chart-notes">{ASSUMED.map(([n, why]) => <div key={n}><dt>{n}</dt><dd>{why}.</dd></div>)}</dl>
+        <p className="a-note">Step 1 replaces each one with a measured value or a signed term.</p>
       </section>
       <section className="step1" aria-label="Step 1">
         <div className="s1head">
