@@ -70,7 +70,7 @@ describe.skipIf(!pw)('one-screen pages fit without scrolling', () => {
       const before = await page.evaluate(measure, ['.a-dana .a-fax', '.a-dana .a-btn', '.statement-link']);
       await page.getByRole('button', { name: 'Mark fax as sent' }).click();
       await page.waitForSelector('.a-dana .a-handoff');
-      const after = await page.evaluate(measure, ['.a-dana .a-fax', '.a-dana .a-handoff [role="status"]', '.statement-link']);
+      const after = await page.evaluate(measure, [width <= 760 ? '.a-original-fax summary' : '.a-dana .a-fax', '.a-dana .a-handoff [role="status"]', '.a-handoff .a-btn', '.statement-link']);
       await page.close();
       expectFits(before, width, height);
       expectFits(after, width, height);
