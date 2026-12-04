@@ -100,6 +100,13 @@ describe.skipIf(!pw)('one-screen pages fit without scrolling', () => {
       await page.getByRole('button', { name: 'Mark fax as sent' }).click();
       await page.waitForSelector('.a-dana .a-handoff');
       const after = await page.evaluate(measure, [width <= 760 ? '.a-original-fax summary' : '.a-dana .a-fax', '.a-dana .a-handoff [role="status"]', '.a-handoff .a-btn', '.statement-link']);
+      if (width <= 760) {
+        await page.locator('.a-original-fax summary').click();
+        const stampClearsPage = await page.locator('.a-original-fax').evaluate(el =>
+          el.querySelector('.a-stamp').getBoundingClientRect().bottom <
+          el.querySelector('.a-faxtop').getBoundingClientRect().top);
+        expect(stampClearsPage).toBe(true);
+      }
       await page.close();
       expectFits(before, width, height);
       expectFits(after, width, height);
