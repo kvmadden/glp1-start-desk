@@ -76,6 +76,8 @@ describe.skipIf(!pw)('one-screen pages fit without scrolling', () => {
       });
     }
     try {
+      expect(await page.locator('h1').first().evaluate(el => getComputedStyle(el).cursor)).toBe('default');
+      expect(await page.getByRole('button', { name: 'Mark fax as sent' }).evaluate(el => getComputedStyle(el).cursor)).toBe('pointer');
       const initial = await paper();
       expect(initial.gap).toBeLessThanOrEqual(32);
       await page.getByRole('button', { name: 'Mark fax as sent' }).click();
