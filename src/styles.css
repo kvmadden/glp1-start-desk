@@ -629,13 +629,13 @@ section.ladder li.quiet .ltrack i { background: var(--quiet); }
 }
 
 /* Stage: a one-screen layout with no scrolling. Dana's request (#/desk?p=G-301) and the showcase (?showcase=1)
-   both use it. The fax sits on the left and its next step on the right, and both stretch to the bottom of the frame. */
+   both use it. The original request and the next action each follow their own content height. */
 .is-stage .a-mast { position: static; }
 .is-stage .a-mast-in { max-width: 1440px; padding: 0 64px; }
 .a-mast-note { margin: 0 0 0 auto; color: var(--mute); font: 600 12px var(--sans); letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
 .is-stage .a-showcase *, .is-stage .a-showcase *::before, .is-stage .a-showcase *::after { animation: none !important; transition: none !important; }
 .is-stage main { display: flex; }
-.a-stage { max-width: 1440px; width: 100%; margin: 0 auto; padding: 48px 64px 32px; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 64px; align-items: start; }
+.a-stage { max-width: 1440px; width: 100%; margin: 0 auto; padding: 48px 64px 32px; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 64px; align-items: start; align-content: start; }
 .a-stage-col { min-width: 0; }
 .a-stage-step { margin: 0 0 12px; }
 .a-stage .a-case-label { margin: 0 0 12px; }
@@ -659,24 +659,21 @@ section.ladder li.quiet .ltrack i { background: var(--quiet); }
 .a-stage .a-stamp { top: auto; bottom: 112px; right: 48px; }
 .a-next-links a { display: inline-flex; align-items: center; min-height: 44px; }
 @media (min-width: 1181px) and (min-height: 860px) {
-  .a-stage { align-items: stretch; }
-  .a-stage-col { display: flex; flex-direction: column; }
-  .a-stage .a-faxwrap { flex: 1; display: flex; flex-direction: column; }
-  .a-stage .a-fax { flex: 1; display: flex; flex-direction: column; font-size: 16px; padding: 24px 48px; }
+  .a-dana > .a-stage-col:first-child { position: sticky; top: 24px; }
+  .a-stage .a-fax { font-size: 16px; padding: 24px 48px; }
   .a-stage .a-faxtop { margin-bottom: 16px; }
   .a-stage .a-fax dl { margin-bottom: 16px; }
   .a-stage .a-ask { font-size: 21px; margin-bottom: 16px; }
   .a-stage .a-reply { flex-direction: column; gap: 12px; margin: 0 0 24px; font-size: 1.1em; color: var(--ink); }
-  .a-stage .a-refs { margin-top: auto; font-size: 14px; padding-top: 12px; }
+  .a-stage .a-refs { font-size: 14px; padding-top: 12px; }
   .a-stage .a-dtitle { font-size: 48px; }
   .a-stage .a-stand { font-size: 19px; margin-bottom: 24px; }
   .a-stage .a-handoff header h3, .a-next header h3 { font-size: 26px; }
   .a-stage .a-handoff > p[role="status"], .a-next-lead { font-size: 20px; }
   .a-next-checks { font-size: 17px; }
-  .a-showcase .a-handoff { flex: 1; border-bottom: 1px solid var(--rule); }
+  .a-showcase .a-handoff { border-bottom: 1px solid var(--rule); }
   .a-showcase-checks { font-size: 18px; gap: 32px; }
   .a-showcase-checks dt { font-size: 20px; }
-  .a-dana .a-stage-next > :first-child { flex: 1; }
 }
 @media (min-width: 1500px) and (min-height: 960px) {
   .is-stage .a-mast-in, .a-stage { max-width: 1600px; }
@@ -715,7 +712,10 @@ section.ladder li.quiet .ltrack i { background: var(--quiet); }
   .a-stage .a-fax dl { grid-template-columns: 4ch 1fr; column-gap: 12px; margin-bottom: 12px; }
   .a-stage .a-faxtop { margin-bottom: 8px; }
   .a-stage .a-case-label { margin-bottom: 8px; }
-  .a-stage .a-stamp { top: -12px; bottom: auto; right: 8px; font-size: 14px; padding: 4px 8px; }
+  .a-original-fax { position: relative; }
+  .a-original-fax[open] > summary { padding-right: 9rem; }
+  .a-original-fax .a-faxwrap { position: static; }
+  .a-original-fax .a-stamp { top: 8px; bottom: auto; right: 8px; font-size: 14px; padding: 4px 8px; transform: rotate(-3deg); }
 }
 
 /* Landing: the lead fills the first screen, so the next chapter starts below the fold. */
@@ -775,7 +775,6 @@ section.ladder li.quiet .ltrack i { background: var(--quiet); }
   .a-shift-lead { font-size: 20px; }
 }
 @media (max-width: 760px) {
-  .a-dana { align-content: start; }
   .a-dana .a-next-links { gap: 0 12px; font-size: 14px; align-items: center; }
   .a-dana .a-next-links a { text-wrap: balance; }
 }
