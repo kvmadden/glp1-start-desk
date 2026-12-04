@@ -63,6 +63,35 @@ describe.skipIf(!pw)('one-screen pages fit without scrolling', () => {
     }, 30000);
   }
 
+  it('keeps the original fax and handoff together when a returned page opens', async () => {
+    const page = await open('#/desk?p=G-301', 1440, 900);
+    async function paper() {
+      return page.locator('.a-dana .a-fax').evaluate(el => {
+        const choices = el.querySelector('.a-reply').getBoundingClientRect();
+        const source = el.querySelector('.a-refs').getBoundingClientRect();
+        return { height: el.offsetHeight, gap: source.top - choices.bottom };
+      });
+    }
+    try {
+      const initial = await paper();
+      expect(initial.gap).toBeLessThanOrEqual(32);
+      await page.getByRole('button', { name: 'Mark fax as sent' }).click();
+      const sent = await paper();
+      const recordGap = await page.locator('.a-dana').evaluate(el =>
+        el.querySelector('.a-more').getBoundingClientRect().top -
+        el.querySelector('.a-handoff summary').getBoundingClientRect().bottom);
+      expect(recordGap).toBeLessThanOrEqual(48);
+      await page.getByRole('button', { name: 'Check reply file' }).click();
+      await page.getByLabel('Fictional reply file').selectOption('next');
+      await page.getByRole('img', { name: 'Fictional returned fax for Dana Archer' }).waitFor();
+      const expanded = await paper();
+      expect(expanded.gap).toBeLessThanOrEqual(32);
+      expect(Math.abs(expanded.height - sent.height)).toBeLessThanOrEqual(1);
+    } finally {
+      await page.close();
+    }
+  });
+
   for (const [width, height] of SIZES) {
     it(`Dana's request fits ${width} by ${height}, before and after the fax is sent`, async () => {
       const page = await open('#/desk?p=G-301', width, height);
