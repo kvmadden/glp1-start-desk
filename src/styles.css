@@ -755,6 +755,9 @@ section.ladder li.quiet .ltrack i { background: var(--quiet); }
 .a-shift-owner span { font: 500 13px var(--mono); margin-left: 4px; }
 .a-shift-action { border-left: 4px solid var(--pine); padding: 4px 0 8px 16px; margin: 16px 0; }
 .a-shift-action .a-shift-owner { margin: 0 0 4px; }
+.a-fax-discrepancy { gap: 4px; padding-block: 8px; border-block: 1px solid var(--rule); }
+.a-fax-discrepancy > div { grid-template-columns: 8em minmax(0, 1fr); gap: 8px; }
+.a-handoff .a-reviewed-fax { margin: 0 0 8px; }
 .a-shift-lead { margin: 4px 0 12px; font: 500 23px/1.25 var(--serif); text-wrap: pretty; }
 .a-shift-lead:focus:not(:focus-visible) { outline: 0; }
 .a-source-line { margin: 8px 0 12px; color: var(--ink2); font-size: 15px; }

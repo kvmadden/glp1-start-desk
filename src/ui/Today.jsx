@@ -7,7 +7,8 @@ import ReplyCheck from './ReplyCheck.jsx';
 import ElectronicRequest from './ElectronicRequest.jsx';
 import { electronicReply } from './electronicRequest.js';
 import FaxSource from './FaxSource.jsx';
-import { activeReplyCheck, replyFiles, replyOutcome, STAFF } from './danaHandoff.js';
+import { faxEvidence } from './faxEvidence.js';
+import { activeReplyCheck, replyFiles, replyOutcome, SHIFT_STAFF, STAFF } from './danaHandoff.js';
 import { Ladder, MiniLadder, Cite, useNarrow } from './bits.jsx';
 import { dateLabel, COVERAGE, USE, PRIORITY } from './format.js';
 import { BARRIERS, DANA_ID, useDesk, detailOf, headline, isPhone } from './deskState.js';
@@ -49,6 +50,7 @@ function ElectronicEvidence({ message }) {
 
 function RequestHandoff({ p, handoff, heading }) {
   const [alternateInbox, setAlternateInbox] = useState(false);
+  const decision = useRef(null);
   const entry = handoff.entry;
   const outcome = replyOutcome(p, entry);
   const localTime = new Date(entry.enteredAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
@@ -57,13 +59,19 @@ function RequestHandoff({ p, handoff, heading }) {
   const files = replyFiles(p);
   const outgoingFax = entry.channel === 'Fax';
   const active = activeReplyCheck(entry);
+  const page = active?.pageSha && faxEvidence(active.result);
+  const reviewedPage = page && page.caseId === p.id && page.sha256 === active.pageSha ? page : null;
   const newest = entry.checks?.at(-1);
   const primaryElectronic = active ? active.source === 'electronic' : !outgoingFax;
   const showElectronic = alternateInbox ? !primaryElectronic : primaryElectronic;
   const closed = outcome?.complete || outcome?.id === 'denied';
+  function focusDecision() {
+    requestAnimationFrame(() => decision.current?.focus({ preventScroll: true }));
+  }
   const controls = { ...handoff, check(result, source, evidence) {
     handoff.check(result, source, evidence);
     setAlternateInbox(false);
+    focusDecision();
   } };
   return (
     <section className="a-block a-handoff" aria-labelledby="fax-handoff">
@@ -71,7 +79,24 @@ function RequestHandoff({ p, handoff, heading }) {
       {outcome
         ? <p role="status" className="a-shift-state">{outcome.complete ? 'Reply check complete' : 'Open follow-up'} · {outcome.label}</p>
         : <p role="status" className="a-shift-state">{outgoingFax ? 'Prescriber fax logged.' : 'Electronic request logged.'} Estimated runout {dateLabel(entry.runoutDay)}.</p>}
-      {showElectronic ? <ElectronicRequest p={p} handoff={controls} inboundOnly={outgoingFax} /> : <ReplyCheck p={p} handoff={controls} />}
+      <div className="a-shift-action">
+        <p className="a-shift-owner">Next-shift pharmacist <span>{SHIFT_STAFF}</span></p>
+        <p ref={decision} tabIndex={-1} className="a-shift-lead">{outcome?.next || (showElectronic
+          ? `Check the prescription inbox by ${dateLabel(entry.checkDay)}.`
+          : `Review the incoming fax file by ${dateLabel(entry.checkDay)}.`)}</p>
+        {reviewedPage?.conflict ? (
+          <dl className="a-chart-notes a-fax-discrepancy">
+            <div><dt>Order line</dt><dd>{reviewedPage.fields.order}</dd></div>
+            <div><dt>Prescriber note</dt><dd>{reviewedPage.fields.note}</dd></div>
+          </dl>
+        ) : outcome && <p className="a-source-line">{outcome.source}</p>}
+        {reviewedPage && <details key={reviewedPage.sha256} className="a-method a-reviewed-fax">
+          <summary>View returned fax</summary>
+          <FaxSource p={p} result={active.result} showFields={!reviewedPage.conflict} />
+        </details>}
+        {showElectronic ? <ElectronicRequest p={p} handoff={controls} inboundOnly={outgoingFax} onFinishReview={focusDecision} /> : <ReplyCheck p={p} handoff={controls} />}
+        {!handoff.savedInTab && <p className="a-note" role="alert">Storage is unavailable. This handoff lasts until you leave the page.</p>}
+      </div>
       {!closed && <button className="a-text-btn a-inbox-switch" type="button" onClick={() => setAlternateInbox(!alternateInbox)}>
         {showElectronic ? 'Review fax inbox' : 'Review electronic inbox'}
       </button>}

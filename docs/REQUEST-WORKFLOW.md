@@ -21,6 +21,8 @@ Surescripts lists these separate [electronic prescribing transactions](https://s
 
 The demonstration ships three synthetic return pages. An offline OCR run produces the proposed order and note plus a text transcript tied to the exact image by its SHA-256 digest. The reader can open the original at full size. The two signed-order scenarios require a pharmacist’s explicit match to the visible source. The conflicting page remains open even though OCR can read both numbers correctly.
 
+When the two strengths disagree, the handoff shows the order line and the prescriber note beside the instruction to call the practice. The pharmacist can reopen the reviewed fax there. A callback, an unrelated electronic message or a denial of the electronic request leaves that discrepancy open. A later verified signed order identifies the strength and preserves the earlier fax in the staff record.
+
 For a connected implementation, first inspect an incoming document for usable embedded text. For scanned pages, use OCR with page and field locations. Route weak reads, missing pages, handwriting, conflicting values, unchecked signature fields, unexpected senders and multiple candidate patients for manual review. Verify the source and prescriber authority through the authorized pharmacy workflow. A confidence score cannot establish signature validity or the intended dose.
 
 ## Adapting the desk

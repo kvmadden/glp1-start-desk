@@ -59,8 +59,9 @@ export function addReplyCheck(entry, result, checkedAt, source = 'fax', evidence
   }
   if (source === 'electronic' && entry.channel === 'Fax' && ['ack', 'denied'].includes(result)) return entry;
   const checks = entry.checks || [];
-  const last = checks.at(-1);
-  if (last && ['current', 'next', 'denied'].includes(last.result)) return entry;
+  const active = activeReplyCheck(entry);
+  if (active && ['current', 'next', 'denied'].includes(active.result)) return entry;
+  if (source === 'electronic' && checks.some(check => check.result === 'denied')) return entry;
   if (checks.some(check => check.result === result && check.source === source)) return entry;
   return { ...entry, checks: [...checks, { result, checkedAt, staffId: SHIFT_STAFF, source, ...(page ? { pageSha: page.sha256 } : {}), ...(message ? { message } : {}) }] };
 }
@@ -80,8 +81,8 @@ export function readHandoff(saved, patient, day) {
   return entry;
 }
 
-// A delivery receipt or an unrelated message cannot supersede a prescriber callback.
-const priority = { missing: 0, ack: 0, mismatch: 1, callback: 2, ambiguous: 2, next: 3, current: 3, denied: 3 };
+// A callback or a declined electronic request supplies no signed strength to resolve a conflicting fax.
+const priority = { missing: 0, ack: 0, mismatch: 1, callback: 2, denied: 3, ambiguous: 4, next: 5, current: 5 };
 
 export function activeReplyCheck(entry) {
   return entry?.checks?.reduce((active, check) =>
