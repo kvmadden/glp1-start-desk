@@ -53,6 +53,20 @@ describe.skipIf(!pw)('one-screen pages fit without scrolling', () => {
     }
   }
 
+  for (const [width, height] of [[430, 932], [390, 844]]) {
+    it(`puts the refill request before the study on a ${width}px phone`, async () => {
+      const page = await open('', width, height);
+      const request = page.getByRole('link', { name: 'Open Dana’s refill request' });
+      const chart = page.locator('.a-lead .a-fig');
+      const actionBox = await request.boundingBox();
+      const chartBox = await chart.boundingBox();
+      expect(actionBox.y + actionBox.height).toBeLessThanOrEqual(chartBox.y);
+      await request.click();
+      await page.getByRole('button', { name: 'Mark fax as sent' }).waitFor();
+      await page.close();
+    }, 30000);
+  }
+
   for (const [width, height] of [...SIZES, [1600, 1000]]) {
     it(`showcase fits ${width} by ${height}`, async () => {
       const page = await open('?showcase=1', width, height);

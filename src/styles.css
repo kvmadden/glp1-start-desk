@@ -737,8 +737,8 @@ section.ladder li.quiet .ltrack i { background: var(--quiet); }
   .a-lead .a-leadtext { display: contents; }
   .a-lead .a-kicker { order: 1; margin: 0; }
   .a-lead h1 { order: 2; font-size: 34px; margin: 0; }
-  .a-lead .a-fig { order: 3; }
-  .a-lead a.a-btn { order: 4; justify-self: start; }
+  .a-lead a.a-btn { order: 3; justify-self: start; }
+  .a-lead .a-fig { order: 4; }
   .a-lead .a-stand, .a-lead .a-study-source p { display: none; }
   .a-lead .a-study-source { padding-top: 0; margin-top: 4px; }
   .a-lead .a-figtitle { margin-bottom: 8px; }
