@@ -1,6 +1,7 @@
 /* GLP-1 Start Desk. Base tokens and the shared pieces of the plan and pilot screens. The broadsheet
    layer at the end of this file sets the look. Spacing on 4, 8, 12, 16, 24, 32, 48, 64. */
 :root {
+  cursor: default;
   --bg: #f4f6f5;
   --surface: #ffffff;
   --ink: #10231f;
@@ -26,6 +27,9 @@
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
+/* Reading copy stays selectable. Controls keep their own pointer and keyboard behavior. */
+:where(a[href], summary, button:enabled, select:enabled, input:is([type=range], [type=radio], [type=checkbox]):enabled) { cursor: pointer; }
+:where(textarea, input:not([type]), input[type=text]):read-write { cursor: text; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); }
 button { font: inherit; color: inherit; cursor: pointer; }
@@ -207,6 +211,7 @@ html, body { background: #ffffff; }
 .a-label { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--mute); margin: 0 0 8px; }
 .a-btn { background: var(--ink); color: #fff; border: 0; border-radius: 2px; padding: 12px 24px; min-height: 48px; font: 500 15px var(--sans); cursor: pointer; }
 .a-btn:hover { background: var(--money); }
+.a-btn:disabled { cursor: default; }
 .a-link { background: none; border: 0; font: 500 15px var(--sans); min-height: 48px; padding: 0 8px; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 4px; cursor: pointer; }
 
 /* insight */
