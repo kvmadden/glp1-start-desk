@@ -1,9 +1,10 @@
 // The work list's state and everything one patient's detail shows, as plain values.
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { BREAKS, breakOf, EFFECT_LABEL, FLAGS } from '../engine/desk.js';
 import { script } from './content.js';
 import { dateLabel, dayName, KIND, PRIORITY } from './format.js';
 import { DANA_ID } from './danaHandoff.js';
+import { makeOutreach, outreachKey, readOutreach } from './outreach.js';
 
 export { DANA_ID };
 export const isPhone = () => window.matchMedia('(max-width: 760px)').matches;
@@ -24,8 +25,6 @@ export function timelineTiming({ p, b }) {
   const due = by <= 0 ? `today (${dateLabel(0)})` : by === b.day ? 'that day' : `by ${dateLabel(by)}`;
   return [affected, `${KIND[kind].label} ${due}.`].filter(Boolean).join(' ');
 }
-
-const now = () => new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 
 // A retail barrier can coexist with an urgent clinical action.
 export const BARRIERS = [
@@ -54,11 +53,31 @@ export function retailView(patients, timing, barrier) {
 export function useDesk(data, initial, handoff) {
   const [filter, setFilter] = useState('all');
   const [barrier, setBarrier] = useState('all');
-  const [localDone, setDone] = useState({});
-  const done = handoff.entry ? { ...localDone, [DANA_ID]: handoff.entry.enteredAt } : localDone;
+  const key = outreachKey(data.store.today);
+  const [records, setRecords] = useState(() => readOutreach(key, data));
+  const currentRecords = useRef(records);
+  const [saved, setSaved] = useState(true);
+  const done = {};
+  for (const item of Object.values(records)) {
+    if (item.complete) done[item.caseId] = new Date(item.enteredAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  }
+  if (handoff.entry) done[DANA_ID] = handoff.entry.enteredAt;
+  function recordOutreach(id, choice) {
+    const entry = makeOutreach(data.patients[id], choice, new Date().toISOString());
+    if (!entry || currentRecords.current[id]?.complete) return;
+    const next = { ...currentRecords.current, [id]: entry };
+    currentRecords.current = next;
+    setRecords(next);
+    try {
+      window.sessionStorage.setItem(key, JSON.stringify(next));
+      setSaved(true);
+    } catch {
+      setSaved(false);
+    }
+  }
   function markDone(id) {
     if (id === DANA_ID) handoff.record();
-    else setDone((prior) => ({ ...prior, [id]: now() }));
+    else recordOutreach(id, 'contact');
   }
   const all = data.order.map((id) => data.patients[id]);
   const view = retailView(all, filter, barrier);
@@ -68,7 +87,7 @@ export function useDesk(data, initial, handoff) {
   const [sheet, setSheet] = useState(!!(initial && data.patients[initial]));
   const left = all.filter((x) => x.analysis.priority === 'now' && !done[x.id]).length;
   const open = (id) => { setSelected(id); setSheet(true); };
-  return { all, view, groups, filter, setFilter, barrier, setBarrier, done, handoff, markDone, sel: p?.id, open, sheet, close: () => setSheet(false), left, p };
+  return { all, view, groups, filter, setFilter, barrier, setBarrier, done, handoff, markDone, records, saved, recordOutreach, sel: p?.id, open, sheet, close: () => setSheet(false), left, p };
 }
 
 export const headline = (left) => (left ? `${left} ${left === 1 ? 'patient needs' : 'patients need'} a call or fax today` : 'Today’s calls and faxes are logged');
