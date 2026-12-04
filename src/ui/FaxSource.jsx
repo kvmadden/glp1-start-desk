@@ -1,7 +1,7 @@
 import React from 'react';
 import { faxEvidence } from './faxEvidence.js';
 
-export function FaxSource({ p, result, onImageReady }) {
+export function FaxSource({ p, result, onImageReady, showFields = true }) {
   const evidence = faxEvidence(result);
   if (!evidence || evidence.caseId !== p.id) return null;
   const src = new URL('reply-faxes/' + evidence.image, document.baseURI).href;
@@ -15,12 +15,14 @@ export function FaxSource({ p, result, onImageReady }) {
         <figcaption>Returned fax · 1 page</figcaption>
       </figure>
       <div>
-        <h4>Fields read from the fax</h4>
-        <dl className="a-chart-notes">
-          <div><dt>Order</dt><dd>{evidence.fields.order}</dd></div>
-          <div><dt>Note</dt><dd>{evidence.fields.note}</dd></div>
-        </dl>
-        {evidence.conflict && <p className="a-source-line"><strong>Conflicting strengths.</strong> Confirm the intended dose with the prescriber.</p>}
+        {showFields && <>
+          <h4>Fields read from the fax</h4>
+          <dl className="a-chart-notes">
+            <div><dt>Order</dt><dd>{evidence.fields.order}</dd></div>
+            <div><dt>Note</dt><dd>{evidence.fields.note}</dd></div>
+          </dl>
+          {evidence.conflict && <p className="a-source-line"><strong>Conflicting strengths.</strong> Confirm the intended dose with the prescriber.</p>}
+        </>}
         <details className="a-method">
           <summary>Read the OCR transcript</summary>
           <p className="a-note">{evidence.engine} read this fictional page on the local machine during preparation. A pharmacist checks the case, order and signature against the page.</p>

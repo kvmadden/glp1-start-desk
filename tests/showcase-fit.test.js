@@ -1,6 +1,9 @@
 // One-screen pages must fit with no scrolling at 1440 by 900 and 390 by 844: the showcase,
 // Dana's refill request before and after the fax is marked sent, and the landing's first screen.
 // Needs Playwright with Chromium. Point PLAYWRIGHT_PATH at a playwright install if the repo has none.
+import { createHash } from 'node:crypto';
+import { join } from 'node:path';
+import { faxEvidence } from '../src/ui/faxEvidence.js';
 import { createRequire } from 'node:module';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createServer } from 'vite';
@@ -123,5 +126,95 @@ describe.skipIf(!pw)('one-screen pages fit without scrolling', () => {
         expect(bottom, `${selector} ends above the fold`).toBeLessThanOrEqual(height);
       }
     }, 30000);
+  }
+
+  for (const [width, height] of [[1440, 900], [430, 932], [390, 844]]) {
+    it(`keeps the saved returned fax and its callback visible across inboxes at ${width}`, async () => {
+      const conflict = faxEvidence('ambiguous');
+      const page = await browser.newPage({ viewport: { width, height } });
+      const handoff = page.locator('.a-handoff');
+      const button = name => page.getByRole('button', { name, exact: true });
+      const text = value => handoff.getByText(value, { exact: true });
+      const history = text('Staff record and source checks');
+      const disclosure = text('View returned fax');
+      const img = handoff.locator('img:visible');
+      const capture = async stage => {
+        if (process.env.RETURNED_FAX_SCREENSHOTS) {
+          await page.screenshot({ path: join(process.env.RETURNED_FAX_SCREENSHOTS, `${stage}-${width}.png`) });
+        }
+      };
+      async function checkConflict() {
+        expect(await history.evaluate(summary => summary.parentElement.open)).toBe(false);
+        const shown = await handoff.innerText();
+        expect(shown).toMatch(/call Oak Hollow Clinic/i);
+        expect(shown).toContain('Next-shift pharmacist');
+        expect(shown).toContain(conflict.fields.order);
+        expect(shown).toContain(conflict.fields.note);
+        expect(await disclosure.count()).toBe(1);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      }
+      async function verifyPage(expected) {
+        await img.waitFor();
+        const actual = await img.getAttribute('src');
+        const response = await page.request.get(new URL(actual, page.url()).href);
+        expect(response.ok()).toBe(true);
+        expect(createHash('sha256').update(await response.body()).digest('hex')).toBe(expected.sha256);
+      }
+      try {
+        await page.goto(process.env.RETURNED_FAX_BASE_URL || base);
+        if (process.env.RETURNED_FAX_BUILD_SHA) {
+          expect(await page.locator('html').getAttribute('data-build-sha')).toBe(process.env.RETURNED_FAX_BUILD_SHA);
+        }
+        await page.getByRole('link', { name: 'Open Dana’s refill request' }).click();
+        await button('Mark fax as sent').click();
+        await button('Check reply file').click();
+        await page.getByLabel('Fictional reply file').selectOption('ambiguous');
+        await button('Save reply check').click();
+        await page.reload();
+        await handoff.waitFor();
+        await checkConflict();
+        await capture('saved-conflict');
+        await disclosure.click();
+        await verifyPage(conflict);
+        await capture('returned-page');
+        await disclosure.click();
+
+        await button('Review electronic inbox').click();
+        await checkConflict();
+        await button('Review incoming message').click();
+        await page.getByLabel('Fictional inbound message').selectOption('mismatch');
+        await button('Save message review').click();
+        await page.reload();
+        await handoff.waitFor();
+        await checkConflict();
+        expect(await handoff.innerText()).toMatch(/unmatched message/i);
+        await capture('electronic-mismatch');
+
+        await button('Check again').click();
+        await page.getByLabel('Fictional reply file').selectOption('callback');
+        await button('Save reply check').click();
+        await page.reload();
+        await handoff.waitFor();
+        await checkConflict();
+        expect(await handoff.innerText()).toMatch(/latest check logged.*callback requested/i);
+        await capture('later-callback');
+
+        await button('Check again').click();
+        await page.getByLabel('Fictional reply file').selectOption('current');
+        await page.getByRole('checkbox', { name: /I matched the case/ }).check();
+        await button('Save reply check').click();
+        await page.reload();
+        await handoff.waitFor();
+        expect(await handoff.innerText()).toMatch(/signed order for 0\.25 mg/i);
+        expect(await handoff.innerText()).not.toContain(conflict.fields.order);
+        expect(await handoff.innerText()).not.toMatch(/call Oak Hollow Clinic/i);
+        await capture('signed-order');
+        await history.click();
+        await history.locator('..').getByText('Reviewed source page', { exact: true }).first().click();
+        await verifyPage(conflict);
+      } finally {
+        await page.close();
+      }
+    }, 45000);
   }
 });

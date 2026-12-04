@@ -59,6 +59,30 @@ describe('next-shift reply file', () => {
     expect(replyOutcome(patient, readHandoff(saved, patient, day)).id).toBe('callback');
   });
 
+  it('keeps a dose conflict open when the practice later requests a callback', () => {
+    const conflict = addReplyCheck(fax, 'ambiguous', checkTime, 'fax', faxEvidence('ambiguous').sha256);
+    const callback = addReplyCheck(conflict, 'callback', checkTime);
+    const reopened = readHandoff(callback, patient, day);
+    expect(reopened.checks.map(check => check.result)).toEqual(['ambiguous', 'callback']);
+    expect(replyOutcome(patient, reopened).id).toBe('ambiguous');
+    const signed = addReplyCheck(reopened, 'current', checkTime, 'fax', faxEvidence('current').sha256);
+    expect(replyOutcome(patient, signed).id).toBe('current');
+  });
+
+  it('can clarify a conflicting fax after the practice declines the electronic request', () => {
+    const electronic = newEntry(patient, day, faxTime, 'Electronic');
+    const conflict = addReplyCheck(electronic, 'ambiguous', checkTime, 'fax', faxEvidence('ambiguous').sha256);
+    const denial = addReplyCheck(conflict, 'denied', checkTime, 'electronic', electronicEvidence(patient, electronic, 'denied'), patient);
+    const reopened = readHandoff(denial, patient, day);
+    expect(reopened.checks.at(-1).result).toBe('denied');
+    expect(replyOutcome(patient, reopened).id).toBe('ambiguous');
+    const callback = addReplyCheck(reopened, 'callback', checkTime);
+    expect(callback.checks.at(-1).result).toBe('callback');
+    expect(addReplyCheck(callback, 'next', checkTime, 'electronic', electronicEvidence(patient, electronic, 'next'), patient)).toBe(callback);
+    const signed = addReplyCheck(callback, 'current', checkTime, 'fax', faxEvidence('current').sha256);
+    expect(replyOutcome(patient, readHandoff(signed, patient, day)).id).toBe('current');
+  });
+
   it('retains the known fax if a reply record is invalid and declines unknown input', () => {
     expect(addReplyCheck(null, 'next', checkTime)).toBeNull();
     expect(addReplyCheck(fax, 'arbitrary', checkTime)).toBe(fax);
