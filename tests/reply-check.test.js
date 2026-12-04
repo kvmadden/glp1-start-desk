@@ -48,6 +48,26 @@ describe('next-shift reply file', () => {
     expect(addReplyCheck(origin, 'next', checkTime, 'electronic', { ...evidence, messageId: 'unrelated' }, patient)).toBe(origin);
     expect(readHandoff({ ...origin, checks: [{ ...entry.checks[0], message: null }] }, patient, day).checks).toEqual([]);
   });
+  it.each(['Fax', 'Electronic'])('recognizes the exact historic signed dose only during %s restore', channel => {
+    const origin = newEntry(patient, day, faxTime, channel);
+    const current = electronicEvidence(patient, origin, 'current');
+    const historic = { ...current, messageId: 'demo-inbox/G-301/current' };
+    const check = { result: 'current', source: 'electronic', checkedAt: checkTime, staffId: 'RPh-12', message: historic };
+    const restore = message => readHandoff({ ...origin, checks: [{ ...check, message }] }, patient, day).checks;
+    expect(current.messageId).not.toBe(historic.messageId);
+    expect(restore(historic)).toEqual([check]);
+    expect(addReplyCheck(origin, 'current', checkTime, 'electronic', historic, patient)).toBe(origin);
+    expect(restore({ ...historic, manual: !historic.manual })).toEqual([]);
+    expect(restore({ ...historic, messageId: 'demo-inbox/G-301/next' })).toEqual([]);
+    expect(restore({ ...current, messageId: 'demo-inbox/G-301/current/v3' })).toEqual([]);
+    expect(restore({ ...historic, quantity: 4 })).toEqual([]);
+    expect(restore({ ...current, route: 'oral' })).toEqual([]);
+    expect(restore(current)).toEqual([{ ...check, message: current }]);
+    const outcome = message => replyOutcome(patient, { ...origin, checks: [{ ...check, message }] });
+    expect(outcome(historic)).toMatchObject({ fullOrderReviewed: false, next: expect.stringMatching(/verify the full prescription/i) });
+    expect(outcome(current).fullOrderReviewed).toBe(true);
+    expect(outcome({ ...current, manual: !current.manual }).fullOrderReviewed).toBe(false);
+  });
   it('retains a prescriber callback when a transport or unmatched message follows it', () => {
     const origin = newEntry(patient, day, faxTime, 'Electronic');
     const callback = addReplyCheck(origin, 'callback', checkTime);
@@ -58,6 +78,86 @@ describe('next-shift reply file', () => {
     expect(saved.checks.map(check => check.result)).toEqual(['callback', 'ack', 'mismatch']);
     expect(replyOutcome(patient, readHandoff(saved, patient, day)).id).toBe('callback');
   });
+  it.each(['fax', 'historic'])('adds a separate verified prescription to a %s dose decision, or holds a conflicting strength', firstSource => {
+    const origin = newEntry(patient, day, faxTime, 'Electronic');
+    const first = firstSource === 'fax'
+      ? addReplyCheck(origin, 'current', checkTime, 'fax', faxEvidence('current').sha256)
+      : readHandoff({ ...origin, checks: [{ result: 'current', checkedAt: checkTime, staffId: 'RPh-12', source: 'electronic', message: { messageId: 'demo-inbox/G-301/current', requestId: origin.eventId, manual: false } }] }, patient, day);
+    const independent = electronicEvidence(patient, first, 'current');
+    expect(independent).toMatchObject({ manual: true, requestId: null });
+    const completed = addReplyCheck(first, 'current', checkTime, 'electronic', independent, patient);
+    expect(completed.checks).toHaveLength(2);
+    expect(completed.checks[0]).toEqual(first.checks[0]);
+    expect(replyOutcome(patient, readHandoff(completed, patient, day)).fullOrderReviewed).toBe(true);
+    expect(addReplyCheck(completed, 'callback', checkTime)).toBe(completed);
+    expect(addReplyCheck(first, 'next', checkTime, 'electronic', electronicEvidence(patient, first, 'next'), patient)).toBe(first);
+    const conflict = addReplyCheck(first, 'dose-conflict', checkTime, 'electronic', electronicEvidence(patient, first, 'dose-conflict'), patient);
+    expect(conflict.checks).toHaveLength(2);
+    expect(conflict.checks[1].message.messageId).toMatch(/next/);
+    const held = readHandoff(conflict, patient, day);
+    expect(replyOutcome(patient, held)).toMatchObject({ complete: false, id: 'dose-conflict', source: expect.stringMatching(/0\.25 mg.*0\.5 mg/) });
+    expect(addReplyCheck(held, 'current', checkTime, 'electronic', independent, patient)).toBe(held);
+    expect(addReplyCheck(held, 'awaiting-order', checkTime, 'phone')).toBe(held);
+    const contacted = addReplyCheck(held, 'awaiting-clarification', checkTime, 'phone');
+    expect(contacted.checks.at(-1)).toMatchObject({ source: 'phone', result: 'awaiting-clarification' });
+    expect(replyOutcome(patient, readHandoff(contacted, patient, day))).toMatchObject({ complete: false, id: 'dose-conflict', next: expect.stringMatching(/hold/i) });
+    expect(addReplyCheck(contacted, 'dose-conflict', checkTime, 'electronic', held.checks.at(-1).message, patient)).toBe(contacted);
+  });
+
+  it.each(['Fax', 'Electronic'])('records an empty electronic inbox as staff observation after %s', channel => {
+    const origin = newEntry(patient, day, faxTime, channel);
+    const observed = addReplyCheck(origin, 'missing', checkTime, 'inbox-check');
+    expect(observed.checks).toEqual([{ result: 'missing', checkedAt: checkTime, staffId: 'RPh-12', source: 'inbox-check' }]);
+    expect(electronicEvidence(patient, origin, 'missing')).toBeNull();
+    expect(replyOutcome(patient, observed)).toMatchObject({ complete: false, label: 'No electronic reply found' });
+    expect(readHandoff(observed, patient, day)).toEqual(observed);
+    expect(addReplyCheck(observed, 'next', checkTime, 'inbox-check')).toBe(observed);
+    expect(addReplyCheck(observed, 'missing', checkTime, 'inbox-check')).toBe(observed);
+    const resolved = addReplyCheck(observed, 'current', checkTime, 'fax', faxEvidence('current').sha256);
+    expect(replyOutcome(patient, readHandoff(resolved, patient, day)).complete).toBe(true);
+  });
+
+  it('keeps the denied electronic request closed while recording clinic calls and a later verified fax', () => {
+    const origin = newEntry(patient, day, faxTime, 'Electronic');
+    expect(addReplyCheck(origin, 'unreached', checkTime, 'phone')).toBe(origin);
+    const denial = addReplyCheck(origin, 'denied', checkTime, 'electronic', electronicEvidence(patient, origin, 'denied'), patient);
+    const first = addReplyCheck(denial, 'unreached', checkTime, 'phone');
+    const second = addReplyCheck(first, 'awaiting-order', checkTime, 'phone');
+    expect(replyOutcome(patient, first)).toMatchObject({ complete: false, id: 'unreached' });
+    expect(replyOutcome(patient, second)).toMatchObject({ complete: false, id: 'awaiting-order' });
+    expect(second.checks.at(-1)).toEqual({ source: 'phone', result: 'awaiting-order', checkedAt: checkTime, staffId: 'RPh-12' });
+    expect(readHandoff(second, patient, day)).toEqual(second);
+    expect(addReplyCheck(second, 'next', checkTime, 'phone')).toBe(second);
+    expect(addReplyCheck(second, 'next', checkTime, 'electronic', electronicEvidence(patient, origin, 'next'), patient)).toBe(second);
+    const separateEvidence = electronicEvidence(patient, second, 'next');
+    expect(separateEvidence).toMatchObject({ manual: true, requestId: null, messageId: 'demo-inbox/G-301/next/separate/v2' });
+    const separateOrder = addReplyCheck(second, 'next', checkTime, 'electronic', separateEvidence, patient);
+    expect(replyOutcome(patient, readHandoff(separateOrder, patient, day))).toMatchObject({ id: 'next', fullOrderReviewed: true });
+    expect(addReplyCheck(separateOrder, 'current', checkTime, 'electronic', electronicEvidence(patient, separateOrder, 'current'), patient)).toBe(separateOrder);
+    expect(addReplyCheck(second, 'current', checkTime, 'fax')).toBe(second);
+    const signed = addReplyCheck(second, 'current', checkTime, 'fax', faxEvidence('current').sha256);
+    const reopened = readHandoff(signed, patient, day);
+    expect(reopened.checks.map(c => c.result)).toEqual(['denied', 'unreached', 'awaiting-order', 'current']);
+    expect(replyOutcome(patient, reopened).complete).toBe(true);
+    expect(addReplyCheck(reopened, 'unreached', checkTime, 'phone')).toBe(reopened);
+  });
+  it.each([false, true])('accepts a separate prescription after denial with an unsuccessful call recorded: %s', attempted => {
+    const origin = newEntry(patient, day, faxTime, 'Electronic');
+    const denialEvidence = electronicEvidence(patient, origin, 'denied');
+    const denied = addReplyCheck(origin, 'denied', checkTime, 'electronic', denialEvidence, patient);
+    const before = attempted ? addReplyCheck(denied, 'unreached', checkTime, 'phone') : denied;
+    const linked = electronicEvidence(patient, origin, 'next');
+    expect(addReplyCheck(before, 'next', checkTime, 'electronic', linked, patient)).toBe(before);
+    expect(addReplyCheck(before, 'denied', checkTime, 'electronic', denialEvidence, patient)).toBe(before);
+    const separate = electronicEvidence(patient, before, 'next');
+    expect(separate).toEqual({ messageId: 'demo-inbox/G-301/next/separate/v2', requestId: null, manual: true });
+    const complete = addReplyCheck(before, 'next', checkTime, 'electronic', separate, patient);
+    expect(complete.checks.slice(0, -1)).toEqual(before.checks);
+    const reopened = readHandoff(complete, patient, day);
+    expect(reopened).toEqual(complete);
+    expect(replyOutcome(patient, reopened).fullOrderReviewed).toBe(true);
+    expect(addReplyCheck(reopened, 'next', checkTime, 'electronic', separate, patient)).toBe(reopened);
+  });
 
   it('keeps a dose conflict open when the practice later requests a callback', () => {
     const conflict = addReplyCheck(fax, 'ambiguous', checkTime, 'fax', faxEvidence('ambiguous').sha256);
@@ -67,6 +167,15 @@ describe('next-shift reply file', () => {
     expect(replyOutcome(patient, reopened).id).toBe('ambiguous');
     const signed = addReplyCheck(reopened, 'current', checkTime, 'fax', faxEvidence('current').sha256);
     expect(replyOutcome(patient, signed).id).toBe('current');
+  });
+
+  it.each(['missing', 'callback', 'unsigned', 'ambiguous'])('documents a clinic call on a %s fax and reopens the right priority', result => {
+    const original = addReplyCheck(fax, result, checkTime, 'fax', faxEvidence(result)?.sha256);
+    const call = result === 'ambiguous' ? 'awaiting-clarification' : 'awaiting-order';
+    const saved = addReplyCheck(original, call, checkTime, 'phone');
+    expect(saved.checks.at(-1)).toMatchObject({ source: 'phone', result: call, staffId: 'RPh-12' });
+    expect(readHandoff(saved, patient, day)).toEqual(saved);
+    expect(replyOutcome(patient, saved).id).toBe(result === 'ambiguous' ? 'ambiguous' : 'awaiting-order');
   });
 
   it('can clarify a conflicting fax after the practice declines the electronic request', () => {

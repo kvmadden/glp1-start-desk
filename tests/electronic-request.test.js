@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import ElectronicRequest from '../src/ui/ElectronicRequest.jsx';
 import { electronicEvidence, electronicMessages, matchElectronic, electronicReply } from '../src/ui/electronicRequest.js';
 import data from '../src/data/desk.json';
 
@@ -45,8 +48,17 @@ describe('fictional electronic request adapter', () => {
     expect(matchElectronic(p,fax,get('next'),[],true).result).toBe('mismatch');
   });
   it('recognizes a matched denial and leaves patient follow-up open', () => {
+    expect(get('denied').messageType).toBe('NewRxResponseDenied');
     expect(match(get('denied')).result).toBe('denied');
     expect(electronicReply(p,entry,'denied').complete).toBe(false);
+  });
+  it.each(['current', 'next'])('does not offer an enriched repeat delivery for a historic %s signed dose', result => {
+    const legacy = { messageId: `demo-inbox/${p.id}/${result}`, requestId: entry.eventId, manual: false };
+    expect(get(result).messageId).not.toBe(legacy.messageId);
+    const saved = { ...entry, checks: [{ source: 'electronic', result, message: legacy }] };
+    const markup = renderToStaticMarkup(React.createElement(ElectronicRequest, { p, handoff: { entry: saved } }));
+    expect(markup).toContain('earlier review');
+    expect(markup).not.toMatch(/Inspect repeat delivery|Quantity and refills|single-dose pen|Save message review/);
   });
   it('holds a mismatched response without changing a case and ignores a duplicate delivery', () => {
     expect(match(get('mismatch')).result).toBe('mismatch');

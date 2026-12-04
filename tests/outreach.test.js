@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import data from '../src/data/desk.json';
-import { outreachOptions, makeOutreach, restoreOutreach, outreachKey } from '../src/ui/outreach.js';
+import { advanceOutreach, outreachOptions, makeOutreach, restoreOutreach, outreachKey } from '../src/ui/outreach.js';
 
 const at = '2026-11-24T12:45:00.000Z';
 const stock = data.patients['G-315'];
 const cost = data.patients['G-324'];
 const pa = data.patients['G-313'];
+const later = '2026-11-25T15:00:00.000Z';
 
 describe('fictional work-list outreach', () => {
   it('offers the matching source-specific choices only where the primary action calls for them', () => {
@@ -54,5 +55,55 @@ describe('fictional work-list outreach', () => {
     expect(makeOutreach(data.patients['G-301'], 'contact', at)).toBeNull();
     const quiet = data.order.map(id => data.patients[id]).find(p => p.analysis.action.kind === 'none');
     expect(makeOutreach(quiet, 'contact', at)).toBeNull();
+  });
+
+  it.each([{ p: stock, initial: 'ordered', confirmation: 'received' }, { p: pa, initial: 'faxed', confirmation: 'approved' }])('requires matching source evidence for $confirmation', ({ p, initial, confirmation }) => {
+    const opened = makeOutreach(p, initial, at);
+    expect(opened).toMatchObject({ complete: true, resolved: false });
+    const supplied = outreachOptions(p, opened).find(item => item.id === confirmation).source;
+    expect(supplied.strength).toBe(p.analysis.next);
+    expect(advanceOutreach(p, opened, confirmation, later)).toBe(opened);
+    expect(advanceOutreach(p, opened, { id: confirmation, source: { ...supplied, strength: 123 } }, later)).toBe(opened);
+    expect(advanceOutreach(p, null, { id: confirmation, source: supplied }, later)).toBeNull();
+    const completed = advanceOutreach(p, opened, { id: confirmation, source: supplied }, later);
+    expect(completed).toMatchObject({ resolved: true, source: supplied, staff: 'RPh-12', enteredAt: later });
+    expect(completed.history).toMatchObject([
+      { id: initial, enteredAt: at, staff: 'RPh-07', caseDay: 0 },
+      { id: confirmation, enteredAt: later, staff: 'RPh-12', caseDay: 1, source: supplied },
+    ]);
+    expect(restoreOutreach({ [p.id]: completed }, data)[p.id]).toEqual(completed);
+    const corrupt = structuredClone(completed);
+    corrupt.history[1].source.strength = 123;
+    expect(restoreOutreach({ [p.id]: corrupt }, data)[p.id]).toEqual(opened);
+    expect(advanceOutreach(p, completed, initial, later)).toBe(completed);
+    const legacy = { id: initial, caseId: p.id, type: p.analysis.action.type, complete: true, staff: 'RPh-07', enteredAt: at };
+    expect(restoreOutreach({ [p.id]: legacy }, data)[p.id]).toEqual(opened);
+  });
+
+  it.each([{ p: cost, initial: 'renewal', pending: 'cost-pending' }, { p: data.patients['G-316'], initial: 'eligibility', pending: 'eligibility-pending' }])('keeps $pending open after restoring an older completed contact', ({ p, initial, pending }) => {
+    const legacy = { id: initial, caseId: p.id, type: p.analysis.action.type, complete: true, enteredAt: at, staff: 'RPh-07' };
+    const restored = restoreOutreach({ [p.id]: legacy }, data)[p.id];
+    expect(restored).toMatchObject({ complete: true, resolved: false, enteredAt: at });
+    const checked = advanceOutreach(p, restored, pending, later);
+    expect(checked).toMatchObject({ resolved: false, id: pending, staff: 'RPh-12' });
+    expect(checked.history).toHaveLength(2);
+    expect(checked.next).not.toMatch(/\$|eligible for coverage/i);
+    expect(restoreOutreach({ [p.id]: checked }, data)[p.id]).toEqual(checked);
+    expect(outreachOptions(p, checked).map(item => item.id)).toContain(pending);
+    expect(advanceOutreach(p, checked, pending, later)).toBe(checked);
+    expect(advanceOutreach(p, checked, pending, '2026-11-25T16:00:00.000Z').history).toHaveLength(3);
+  });
+
+  it('keeps pending outreach open with a different inventory source, altered product or outdated plan approval', () => {
+    const otherStock = data.patients['G-326'];
+    const opened = makeOutreach(stock, 'ordered', at);
+    const otherSource = outreachOptions(otherStock, makeOutreach(otherStock, 'ordered', at)).find(item => item.id === 'received').source;
+    expect(advanceOutreach(stock, opened, { id: 'received', source: otherSource }, later)).toBe(opened);
+    const received = outreachOptions(stock, opened).find(item => item.id === 'received');
+    received.source.product = 'other';
+    expect(advanceOutreach(stock, opened, received, later)).toBe(opened);
+    const authorization = makeOutreach(pa, 'faxed', at);
+    const laterFill = { ...pa, analysis: { ...pa.analysis, nextFillDay: 91 } };
+    expect(outreachOptions(laterFill, authorization).map(item => item.id)).toEqual(['plan-pending']);
   });
 });

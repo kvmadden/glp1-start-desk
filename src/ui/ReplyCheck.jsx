@@ -3,7 +3,7 @@ import { replyFiles, replyOutcome } from './danaHandoff.js';
 import FaxSource from './FaxSource.jsx';
 import { faxEvidence } from './faxEvidence.js';
 
-export default function ReplyCheck({ p, handoff }) {
+export default function ReplyCheck({ p, handoff, secondary = false }) {
   const [editing, setEditing] = useState(false);
   const [selected, setSelected] = useState('');
   const [reviewed, setReviewed] = useState(false);
@@ -51,7 +51,7 @@ export default function ReplyCheck({ p, handoff }) {
           </div>
         </form>
       ) : !outcome?.complete && (
-        <button ref={opener} type="button" className="a-btn" onClick={() => setEditing(true)}>{outcome ? 'Check again' : 'Check reply file'}</button>
+        <button ref={opener} type="button" className={secondary ? 'a-text-btn' : 'a-btn'} onClick={() => setEditing(true)}>{outcome ? 'Check again' : 'Check reply file'}</button>
       )}
     </>
   );

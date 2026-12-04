@@ -191,12 +191,15 @@ function chooseAction(c) {
   }
   if (next && has('no-rx')) {
     const daysLeft = nextFillDay - today;
+    const request = c.rxFor(current)
+      ? `Please send a prescription for that dose if you agree, or tell us to keep ${current}\u00a0mg.`
+      : 'No refills remain. Please send a signed prescription for the strength you choose.';
     const supply = daysLeft > 0 ? `runs out in ${daysLeft} ${daysLeft === 1 ? 'day' : 'days'}` : 'has run out';
     return {
       kind: 'fax', type: 'step', title: `Request the ${next}\u00a0mg prescription`,
       by: Math.max(today, stepDueDay - FAX_LEAD_DAYS), cite: prod.cite.schedule,
       why: `The pharmacy has no prescription on file for ${next}\u00a0mg. The prescriber decides whether to increase the dose or keep it at ${current}\u00a0mg.`,
-      ask: `Based on the last fill, we estimate the ${prod.brand} ${current}\u00a0mg supply ${supply}. The scheduled step in week ${weekOf(p.startDay, stepDueDay)} is ${next}\u00a0mg weekly. Please send a prescription for that dose if you agree, or tell us to keep ${current}\u00a0mg.`,
+      ask: `Based on the last fill, we estimate the ${prod.brand} ${current}\u00a0mg supply ${supply}. The scheduled step in week ${weekOf(p.startDay, stepDueDay)} is ${next}\u00a0mg weekly. ${request}`,
     };
   }
   if (!next && has('no-rx')) {
