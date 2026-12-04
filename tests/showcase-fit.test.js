@@ -66,6 +66,22 @@ describe.skipIf(!pw)('one-screen pages fit without scrolling', () => {
     }, 30000);
   }
 
+  it('shows a hand only when the retail handoff can be saved', async () => {
+    const page = await open('#/desk?p=G-315', 1440, 900);
+    try {
+      const save = page.getByRole('button', { name: 'Save handoff' });
+      const cursor = () => save.evaluate(button => getComputedStyle(button).cursor);
+      expect(await save.isDisabled()).toBe(true);
+      expect(await cursor()).toBe('default');
+      const choices = page.locator('#retail-outcome');
+      await choices.selectOption({ index: 1 });
+      expect(await save.isEnabled()).toBe(true);
+      expect(await cursor()).toBe('pointer');
+    } finally {
+      await page.close();
+    }
+  });
+
   it('keeps the original fax and handoff together when a returned page opens', async () => {
     const page = await open('#/desk?p=G-301', 1440, 900);
     async function paper() {
