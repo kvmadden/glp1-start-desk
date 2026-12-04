@@ -1,9 +1,10 @@
 // The work list's state and everything one patient's detail shows, as plain values.
-import { useState } from 'react';
-import { BREAKS, breakOf, EFFECT_LABEL, FLAGS } from '../engine/desk.js';
+import { useRef, useState } from 'react';
+import { BREAKS, breakOf, deskPriority, EFFECT_LABEL, FLAGS, todayList } from '../engine/desk.js';
 import { script } from './content.js';
 import { dateLabel, dayName, KIND, PRIORITY } from './format.js';
-import { DANA_ID } from './danaHandoff.js';
+import { DANA_ID, replyOutcome } from './danaHandoff.js';
+import { advanceOutreach, outreachKey, readOutreach } from './outreach.js';
 
 export { DANA_ID };
 export const isPhone = () => window.matchMedia('(max-width: 760px)').matches;
@@ -25,11 +26,9 @@ export function timelineTiming({ p, b }) {
   return [affected, `${KIND[kind].label} ${due}.`].filter(Boolean).join(' ');
 }
 
-const now = () => new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-
 // A retail barrier can coexist with an urgent clinical action.
 export const BARRIERS = [
-  { key: 'prescription', label: 'Prescription needed', flags: ['no-rx'], detail: 'The next strength has no prescription on file.' },
+  { key: 'prescription', label: 'Prescription needed', flags: ['no-rx'], detail: 'A prescription is missing for the planned fill.' },
   { key: 'cost', label: 'Cost or coverage', flags: ['card', 'bridge'], detail: 'A savings card ends before the next fill, or the pharmacist needs to check coverage.' },
   { key: 'authorization', label: 'Prior authorization', flags: ['pa'], detail: 'An approval ends before the next fill or excludes the next strength.' },
   { key: 'stock', label: 'Out of stock', flags: ['stock'], detail: 'The next strength is out of stock at this store.' },
@@ -50,25 +49,106 @@ export function retailView(patients, timing, barrier) {
   };
 }
 
+// The chart stays at the encounter. Only the work list shows the handoff's current action.
+function withWorkAction(p, title, by, blockers, weekday) {
+  const action = { ...p.analysis.action, title, by };
+  const priority = deskPriority({ action }, 0, weekday);
+  return { ...p, analysis: { ...p.analysis, action, priority, mustToday: priority === 'now', blockers } };
+}
+
+function retailWorkItem(p, record, weekday) {
+  if (!record?.next || p.analysis.action.kind === 'hold') return p;
+  const latest = record.history.at(-1);
+  // Once the outreach succeeds the next shift owns the follow-up. A pending
+  // check keeps an existing later deadline. New evidence starts a new task.
+  const firstFollowup = record.history[0].caseDay + 1;
+  const by = record.resolved ? latest.caseDay : Math.max(
+    p.analysis.action.by, latest.caseDay, record.complete ? firstFollowup : 0
+  );
+  const blockers = record.resolved ? p.analysis.blockers.filter(b => b.key !== record.type) : p.analysis.blockers;
+  return withWorkAction(p, record.next, by, blockers, weekday);
+}
+
+function danaWorkItem(dana, entry, weekday) {
+  const outcome = replyOutcome(dana, entry);
+  const fullOrder = outcome?.fullOrderReviewed === true;
+  const by = fullOrder ? entry.runoutDay : entry.checkDay;
+  let title = `Check the ${entry.channel === 'Electronic' ? 'prescription inbox' : 'fax inbox'} by ${dateLabel(by)}`;
+  let status = entry.channel === 'Electronic' ? 'request logged' : 'fax sent';
+  if (fullOrder) {
+    status = 'order received';
+    title = `Check the dispensing record for the signed ${dana.analysis[outcome.id]} mg order. Estimated runout ${dateLabel(by)}.`;
+  } else if (outcome?.complete) {
+    status = 'dose confirmed';
+    title = `Verify the full prescription for ${dana.analysis[outcome.id]} mg before estimated runout on ${dateLabel(entry.runoutDay)}.`;
+  } else if (outcome) {
+    status = 'still open';
+    title = `${outcome.row} before ${dateLabel(entry.runoutDay)}`;
+  }
+  const blockers = fullOrder ? dana.analysis.blockers.filter(b => b.key !== 'no-rx') : dana.analysis.blockers;
+  return { ...withWorkAction(dana, title, by, blockers, weekday), followupStatus: status };
+}
+
+export function worklistPatients(data, entry, records = {}) {
+  const weekday = new Date(data.store.today).getUTCDay();
+  const byId = new Map();
+  for (const id of data.order) {
+    const p = data.patients[id];
+    byId.set(id, id === DANA_ID && entry ? danaWorkItem(p, entry, weekday) : retailWorkItem(p, records[id], weekday));
+  }
+  return todayList([...byId.values()].map(p => p.analysis), 0).map(a => byId.get(a.id));
+}
+
 // The work list's state: filters, selection, done marks and the phone sheet.
 export function useDesk(data, initial, handoff) {
-  const [filter, setFilter] = useState('all');
-  const [barrier, setBarrier] = useState('all');
-  const [localDone, setDone] = useState({});
-  const done = handoff.entry ? { ...localDone, [DANA_ID]: handoff.entry.enteredAt } : localDone;
-  function markDone(id) {
-    if (id === DANA_ID) handoff.record();
-    else setDone((prior) => ({ ...prior, [id]: now() }));
+  const [filter, changeFilter] = useState('all');
+  const [barrier, changeBarrier] = useState('all');
+  const key = outreachKey(data.store.today);
+  const [records, setRecords] = useState(() => readOutreach(key, data));
+  const currentRecords = useRef(records);
+  const [saved, setSaved] = useState(true);
+  const done = {};
+  for (const item of Object.values(records)) {
+    if (item.complete) done[item.caseId] = new Date(item.enteredAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   }
-  const all = data.order.map((id) => data.patients[id]);
+  if (handoff.entry) done[DANA_ID] = handoff.entry.enteredAt;
+  function recordOutreach(id, choice) {
+    const previous = currentRecords.current[id] || null;
+    const entry = advanceOutreach(data.patients[id], previous, choice, new Date().toISOString());
+    if (!entry || entry === previous) return;
+    const next = { ...currentRecords.current, [id]: entry };
+    currentRecords.current = next;
+    open(id);
+    setRecords(next);
+    try {
+      window.sessionStorage.setItem(key, JSON.stringify(next));
+      setSaved(true);
+    } catch {
+      setSaved(false);
+    }
+  }
+  function markDone(id) {
+    if (id === DANA_ID) {
+      open(id);
+      handoff.record();
+    } else recordOutreach(id, 'contact');
+  }
+  const all = worklistPatients(data, handoff.entry, records);
   const view = retailView(all, filter, barrier);
   const groups = PRIORITY.map((g) => ({ ...g, rows: view.visible.filter((x) => x.analysis.priority === g.key) })).filter((g) => g.rows.length);
   const [selected, setSelected] = useState(initial);
-  const p = view.visible.find((x) => x.id === selected) || view.visible[0];
   const [sheet, setSheet] = useState(!!(initial && data.patients[initial]));
+  const selectedId = sheet && selected ? selected : (view.visible.find(x => x.id === selected) || view.visible[0])?.id;
+  const p = data.patients[selectedId];
+  const setFilter = value => { setSheet(false); changeFilter(value); };
+  const setBarrier = value => { setSheet(false); changeBarrier(value); };
+  const sheetHandoff = { ...handoff, check(...args) {
+    open(DANA_ID);
+    handoff.check(...args);
+  } };
   const left = all.filter((x) => x.analysis.priority === 'now' && !done[x.id]).length;
   const open = (id) => { setSelected(id); setSheet(true); };
-  return { all, view, groups, filter, setFilter, barrier, setBarrier, done, handoff, markDone, sel: p?.id, open, sheet, close: () => setSheet(false), left, p };
+  return { all, view, groups, filter, setFilter, barrier, setBarrier, done, handoff: sheetHandoff, markDone, records, saved, recordOutreach, sel: p?.id, open, sheet, close: () => setSheet(false), left, p };
 }
 
 export const headline = (left) => (left ? `${left} ${left === 1 ? 'patient needs' : 'patients need'} a call or fax today` : 'Today’s calls and faxes are logged');

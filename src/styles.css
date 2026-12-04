@@ -629,13 +629,13 @@ section.ladder li.quiet .ltrack i { background: var(--quiet); }
 }
 
 /* Stage: a one-screen layout with no scrolling. Dana's request (#/desk?p=G-301) and the showcase (?showcase=1)
-   both use it. The fax sits on the left and its next step on the right, and both stretch to the bottom of the frame. */
+   both use it. The original request and the next action each follow their own content height. */
 .is-stage .a-mast { position: static; }
 .is-stage .a-mast-in { max-width: 1440px; padding: 0 64px; }
 .a-mast-note { margin: 0 0 0 auto; color: var(--mute); font: 600 12px var(--sans); letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
 .is-stage .a-showcase *, .is-stage .a-showcase *::before, .is-stage .a-showcase *::after { animation: none !important; transition: none !important; }
 .is-stage main { display: flex; }
-.a-stage { max-width: 1440px; width: 100%; margin: 0 auto; padding: 48px 64px 32px; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 64px; align-items: start; }
+.a-stage { max-width: 1440px; width: 100%; margin: 0 auto; padding: 48px 64px 32px; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 64px; align-items: start; align-content: start; }
 .a-stage-col { min-width: 0; }
 .a-stage-step { margin: 0 0 12px; }
 .a-stage .a-case-label { margin: 0 0 12px; }
@@ -659,24 +659,21 @@ section.ladder li.quiet .ltrack i { background: var(--quiet); }
 .a-stage .a-stamp { top: auto; bottom: 112px; right: 48px; }
 .a-next-links a { display: inline-flex; align-items: center; min-height: 44px; }
 @media (min-width: 1181px) and (min-height: 860px) {
-  .a-stage { align-items: stretch; }
-  .a-stage-col { display: flex; flex-direction: column; }
-  .a-stage .a-faxwrap { flex: 1; display: flex; flex-direction: column; }
-  .a-stage .a-fax { flex: 1; display: flex; flex-direction: column; font-size: 16px; padding: 24px 48px; }
+  .a-dana > .a-stage-col:first-child { position: sticky; top: 24px; }
+  .a-stage .a-fax { font-size: 16px; padding: 24px 48px; }
   .a-stage .a-faxtop { margin-bottom: 16px; }
   .a-stage .a-fax dl { margin-bottom: 16px; }
   .a-stage .a-ask { font-size: 21px; margin-bottom: 16px; }
   .a-stage .a-reply { flex-direction: column; gap: 12px; margin: 0 0 24px; font-size: 1.1em; color: var(--ink); }
-  .a-stage .a-refs { margin-top: auto; font-size: 14px; padding-top: 12px; }
+  .a-stage .a-refs { font-size: 14px; padding-top: 12px; }
   .a-stage .a-dtitle { font-size: 48px; }
   .a-stage .a-stand { font-size: 19px; margin-bottom: 24px; }
   .a-stage .a-handoff header h3, .a-next header h3 { font-size: 26px; }
   .a-stage .a-handoff > p[role="status"], .a-next-lead { font-size: 20px; }
   .a-next-checks { font-size: 17px; }
-  .a-showcase .a-handoff { flex: 1; border-bottom: 1px solid var(--rule); }
+  .a-showcase .a-handoff { border-bottom: 1px solid var(--rule); }
   .a-showcase-checks { font-size: 18px; gap: 32px; }
   .a-showcase-checks dt { font-size: 20px; }
-  .a-dana .a-stage-next > :first-child { flex: 1; }
 }
 @media (min-width: 1500px) and (min-height: 960px) {
   .is-stage .a-mast-in, .a-stage { max-width: 1600px; }
@@ -715,7 +712,10 @@ section.ladder li.quiet .ltrack i { background: var(--quiet); }
   .a-stage .a-fax dl { grid-template-columns: 4ch 1fr; column-gap: 12px; margin-bottom: 12px; }
   .a-stage .a-faxtop { margin-bottom: 8px; }
   .a-stage .a-case-label { margin-bottom: 8px; }
-  .a-stage .a-stamp { top: -12px; bottom: auto; right: 8px; font-size: 14px; padding: 4px 8px; }
+  .a-original-fax { position: relative; }
+  .a-original-fax[open] > summary { padding-right: 9rem; }
+  .a-original-fax .a-faxwrap { position: static; }
+  .a-original-fax .a-stamp { top: 8px; bottom: auto; right: 8px; font-size: 14px; padding: 4px 8px; transform: rotate(-3deg); }
 }
 
 /* Landing: the lead fills the first screen, so the next chapter starts below the fold. */
@@ -742,4 +742,61 @@ section.ladder li.quiet .ltrack i { background: var(--quiet); }
   .a-lead .a-stand, .a-lead .a-study-source p { display: none; }
   .a-lead .a-study-source { padding-top: 0; margin-top: 4px; }
   .a-lead .a-figtitle { margin-bottom: 8px; }
+}
+
+/* The pharmacist owns the outreach. The receipt identifies the evidence for the next shift. */
+.a-dose-id { display: flex; align-items: center; gap: 12px; color: var(--pine); }
+.a-dose-id .mini .f { fill: var(--pine); }
+.a-dose-id .mini .t { stroke: var(--pine); }
+.a-dana .a-next, .a-handoff, .a-retail-handoff { border-top-color: var(--pine); }
+.a-dana .a-btn, .a-handoff .a-btn, .a-retail-handoff .a-btn { background: var(--pine); color: var(--surface); }
+.a-dana .a-btn:hover, .a-handoff .a-btn:hover, .a-retail-handoff .a-btn:hover { background: var(--ink); }
+.a-shift-owner { margin: 12px 0 0; font: 600 14px/1.4 var(--sans); color: var(--pine); }
+.a-shift-owner span { font: 500 13px var(--mono); margin-left: 4px; }
+.a-shift-action { border-left: 4px solid var(--pine); padding: 4px 0 8px 16px; margin: 16px 0; }
+.a-shift-action .a-shift-owner { margin: 0 0 4px; }
+.a-fax-discrepancy { gap: 4px; padding-block: 8px; border-block: 1px solid var(--rule); }
+.a-fax-discrepancy > div { grid-template-columns: 8em minmax(0, 1fr); gap: 8px; }
+.a-handoff .a-reviewed-fax { margin: 0 0 8px; }
+.a-shift-lead { margin: 4px 0 12px; font: 500 23px/1.25 var(--serif); text-wrap: pretty; }
+.a-shift-lead:focus:not(:focus-visible) { outline: 0; }
+.a-source-line { margin: 8px 0 12px; color: var(--ink2); font-size: 15px; }
+.a-shift-form, .a-retail-handoff form { display: grid; gap: 8px; }
+.a-shift-form label, .a-retail-handoff label { font-weight: 600; }
+.a-shift-form select, .a-retail-handoff select { font: inherit; min-height: 44px; width: 100%; max-width: 100%; padding: 8px; border: 1px solid var(--mute); border-radius: 4px; background: var(--surface); color: var(--ink); }
+.a-retail-handoff form button { justify-self: start; }
+.a-retail-handoff header { flex-wrap: wrap; }
+.a-shift-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.a-text-btn { min-height: 44px; padding: 8px; border: 0; background: transparent; text-decoration: underline; }
+.a-shift-form .a-btn:disabled { background: var(--rule); color: var(--ink2); cursor: default; }
+.a-handoff .a-chart-notes + .a-chart-notes { border-top: 1px solid var(--rule); padding-top: 16px; }
+.a-stage .a-handoff > .a-shift-state { margin: 12px 0; }
+.a-original-fax { margin: 0; }
+@media (max-width: 900px) {
+  .a-dana .a-next .a-shift-owner { margin: 0 0 4px; }
+  .a-dana .a-next-links a[href="#/desk"] { display: inline-flex; }
+  .a-shift-lead { font-size: 20px; }
+}
+@media (max-width: 760px) {
+  .a-dana .a-next-links { gap: 0 12px; font-size: 14px; align-items: center; }
+  .a-dana .a-next-links a { text-wrap: balance; }
+}
+.a-source-confirm { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; }
+.a-source-confirm input { accent-color: var(--pine); flex-shrink: 0; }
+.a-inbox-switch { padding-left: 0; }
+.a-shift-form dd, .a-handoff dd { overflow-wrap: anywhere; }
+.a-fax.a-electronic-order { border-color: var(--pine); }
+.a-fax-source { min-width: 0; padding: 12px 0; border-block: 1px solid var(--rule); }
+.a-fax-source figure { margin: 0 0 12px; }
+.a-fax-source figure a { display: block; }
+.a-fax-source img { display: block; max-width: 100%; width: auto; height: auto; max-height: 320px; object-fit: contain; border: 1px solid var(--rule); }
+.a-fax-source figcaption, .a-fax-source .a-note { color: var(--mute); font-size: 13px; }
+.a-fax-source h4 { margin: 8px 0; font: 600 15px var(--sans); }
+.a-fax-source .a-chart-notes > div { grid-template-columns: 4ch minmax(0, 1fr); }
+.a-fax-source pre { max-width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.5 var(--mono); }
+.a-match-check { display: flex; align-items: center; min-height: 44px; gap: 8px; }
+.a-match-check input { flex-shrink: 0; accent-color: var(--pine); }
+@media (max-width: 760px) {
+  .a-dana .a-next-act { gap: 4px 8px; }
+  .a-dana .a-next-act .a-text-btn { padding-inline: 4px; font-size: 14px; }
 }

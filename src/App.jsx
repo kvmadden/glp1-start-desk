@@ -64,7 +64,7 @@ export default function App() {
       <Masthead tab={tab} note={stage ? 'Fictional patient. Synthetic data.' : null} />
       <main key={tab}>
         {tab === 'why' && <Insight data={data} go={go} />}
-        {tab === 'desk' && <Today data={data} initial={patient} handoff={handoff} />}
+        {tab === 'desk' && <Today key={patient || 'list'} data={data} initial={patient} handoff={handoff} />}
         {tab === 'plans' && <div className="a-carry">{report ? <EmployerStatement /> : <Plans />}</div>}
         {tab === 'pilot' && <div className="a-carry"><Pilot /></div>}
       </main>
