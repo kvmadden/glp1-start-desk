@@ -4,11 +4,10 @@ import { outreachOptions } from './outreach.js';
 import { StatementLink } from './EmployerStatement.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import ReplyCheck from './ReplyCheck.jsx';
-import ElectronicRequest from './ElectronicRequest.jsx';
-import { electronicReply } from './electronicRequest.js';
+import ElectronicRequest, { ClinicCall } from './ElectronicRequest.jsx';
 import FaxSource from './FaxSource.jsx';
 import { faxEvidence } from './faxEvidence.js';
-import { activeReplyCheck, replyFiles, replyOutcome, SHIFT_STAFF, STAFF } from './danaHandoff.js';
+import { activeReplyCheck, clinicCallOptions, replyOutcome, SHIFT_STAFF, STAFF } from './danaHandoff.js';
 import { Ladder, MiniLadder, Cite, useNarrow } from './bits.jsx';
 import { dateLabel, COVERAGE, USE, PRIORITY } from './format.js';
 import { BARRIERS, DANA_ID, useDesk, detailOf, headline, isPhone } from './deskState.js';
@@ -45,7 +44,7 @@ function HandoffRecord({ entry, localTime, encounterDate }) {
 
 function ElectronicEvidence({ message }) {
   if (!message) return null;
-  return <p className="a-note">Message {message.messageId}. {message.manual ? 'Pharmacist matched the unlinked order to this request.' : message.requestId ? 'Request reference: ' + message.requestId : 'No matching request reference.'}</p>;
+  return <p className="a-note">Message {message.messageId}. {message.manual ? 'The pharmacist matched the case, prescriber and medication.' : message.requestId ? 'Request reference: ' + message.requestId : 'No matching request reference.'}</p>;
 }
 
 function RequestHandoff({ p, handoff, heading }) {
@@ -56,15 +55,18 @@ function RequestHandoff({ p, handoff, heading }) {
   const localTime = new Date(entry.enteredAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
   const encounterDate = new Date(entry.encounterDate + 'T00:00:00Z').toLocaleDateString('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
   const checks = handoffChecks(p).filter(c => !outcome || !['reply', 'plan'].includes(c.key));
-  const files = replyFiles(p);
+  const sourceLabels = { electronic: 'Electronic inbox', fax: 'Reply file check', 'inbox-check': 'Electronic inbox check', phone: 'Clinic call' };
   const outgoingFax = entry.channel === 'Fax';
   const active = activeReplyCheck(entry);
   const page = active?.pageSha && faxEvidence(active.result);
   const reviewedPage = page && page.caseId === p.id && page.sha256 === active.pageSha ? page : null;
   const newest = entry.checks?.at(-1);
-  const primaryElectronic = active ? active.source === 'electronic' : !outgoingFax;
+  const held = outcome?.id === 'dose-conflict';
+  const callOptions = clinicCallOptions(active?.result);
+  const showCall = callOptions.length > 0 && !alternateInbox;
+  const doseOnly = outcome?.complete && !outcome.fullOrderReviewed;
+  const primaryElectronic = active ? doseOnly || ['electronic', 'inbox-check'].includes(active.source) || (active.result === 'unreached' && !outgoingFax) : !outgoingFax;
   const showElectronic = alternateInbox ? !primaryElectronic : primaryElectronic;
-  const closed = outcome?.complete || outcome?.id === 'denied';
   function focusDecision() {
     requestAnimationFrame(() => decision.current?.focus({ preventScroll: true }));
   }
@@ -94,18 +96,19 @@ function RequestHandoff({ p, handoff, heading }) {
           <summary>View returned fax</summary>
           <FaxSource p={p} result={active.result} showFields={!reviewedPage.conflict} />
         </details>}
-        {showElectronic ? <ElectronicRequest p={p} handoff={controls} inboundOnly={outgoingFax} onFinishReview={focusDecision} /> : <ReplyCheck p={p} handoff={controls} />}
+        {showCall && <ClinicCall handoff={controls} options={callOptions} />}
+        {showElectronic ? <ElectronicRequest p={p} handoff={controls} inboundOnly={outgoingFax} secondary={showCall} onFinishReview={focusDecision} /> : <ReplyCheck p={p} handoff={controls} secondary={showCall} />}
         {!handoff.savedInTab && <p className="a-note" role="alert">Storage is unavailable. This handoff lasts until you leave the page.</p>}
       </div>
-      {!closed && <button className="a-text-btn a-inbox-switch" type="button" onClick={() => setAlternateInbox(!alternateInbox)}>
+      {!outcome?.complete && !held && <button className="a-text-btn a-inbox-switch" type="button" onClick={() => setAlternateInbox(!alternateInbox)}>
         {showElectronic ? 'Review fax inbox' : 'Review electronic inbox'}
       </button>}
-      {newest && active !== newest && <p className="a-note">Latest check logged: {newest.source === 'electronic' ? electronicReply(p, entry, newest.result).label : files.find(f => f.id === newest.result).label}. The follow-up above is still due.</p>}
+      {newest && active !== newest && <p className="a-note">Latest check logged: {replyOutcome(p, entry, newest).label}. The follow-up above is still due.</p>}
       <details className="a-method">
         <summary>Staff record and source checks</summary>
         <HandoffRecord entry={entry} localTime={localTime} encounterDate={encounterDate} />
         <dl className="a-chart-notes">
-          {entry.checks?.map((check, i) => <div key={i}><dt>{check.source === 'electronic' ? 'Electronic inbox' : 'Reply file check'}</dt><dd>{dateLabel(entry.checkDay)} · {check.staffId} (fictional). {check.source === 'electronic' ? electronicReply(p, entry, check.result).source : files.find(f => f.id === check.result).source} Logged <time dateTime={check.checkedAt}>{new Date(check.checkedAt).toLocaleString()}</time>.
+          {entry.checks?.map((check, i) => <div key={i}><dt>{sourceLabels[check.source]}</dt><dd>{dateLabel(entry.checkDay)} · {check.staffId} (fictional). {replyOutcome(p, entry, check).source} Logged <time dateTime={check.checkedAt}>{new Date(check.checkedAt).toLocaleString()}</time>.
             {check.source === 'electronic' && <ElectronicEvidence message={check.message} />}
             {check.pageSha && <details><summary>Reviewed source page</summary><FaxSource p={p} result={check.result} /></details>}
           </dd></div>)}
@@ -204,24 +207,24 @@ function Detail({ p, data, desk }) {
         <p className="a-who"><span className="a-case-label">Synthetic patient</span><strong>{p.name}</strong>, age {p.age}. {p.uses.map((u) => USE[u]).join(', ')}. {COVERAGE[p.coverage]}. {p.prescriber.name}, {p.prescriber.practice}</p>
         <p className={`a-kicker ${d.k.tone}`}>{recorded || retailReceipt ? 'Next-shift pharmacist' : d.k.label}{!recorded && !retailReceipt && d.when ? `, ${d.when.toLowerCase()}` : ''}</p>
         <h2 className="a-dtitle" id="patient-action">{outcome?.title || (recorded ? 'Check the prescriber’s reply for Dana' : retailReceipt?.label || a.action.title)}</h2>
-        <p className="a-stand">{recorded ? `Estimated runout ${dateLabel(recorded.runoutDay)} from the last dated fill.` : a.action.why}</p>
+        {!retailReceipt && <p className="a-stand">{recorded ? `Estimated runout ${dateLabel(recorded.runoutDay)} from the last dated fill.` : a.action.why}</p>}
       </>
       {recorded && <RequestHandoff p={p} handoff={desk.handoff} heading={receiptHeading} />}
-      {retail && <RetailAction p={p} options={retailOptions} receipt={contact} saved={desk.saved} record={desk.recordOutreach} />}
-      {d.fax && !recorded && (
+      {retail && <RetailAction key={p.id} p={p} options={retailOptions} receipt={contact} saved={desk.saved} record={desk.recordOutreach} />}
+      {d.fax && !recorded && !retailReceipt && (
         <div className="a-faxwrap">
           <FaxSheet fax={d.fax} gone={d.isDone} />
-          {d.isDone && <span className="a-stamp">SENT {d.doneAt}</span>}
+          {d.isDone && <span className="a-stamp">MARKED SENT</span>}
         </div>
       )}
-      {!recorded && d.lines.length > 0 && (
+      {!recorded && !retailReceipt && d.lines.length > 0 && (
         <div className="a-say">
           <p className="a-label">{d.sayLabel}</p>
           <ol>{d.lines.map((l) => <li key={l}>{l}</li>)}</ol>
         </div>
       )}
       {d.quiet && <p className="a-note">{d.quiet}</p>}
-      <div className="a-act">
+      {!retailReceipt && <div className="a-act">
         {!recorded && !retail && a.action.kind !== 'none' && (d.isDone ? <div role="status">
           <span className="a-done">✓ {d.fax ? 'Fax sent' : 'Done'} at {d.doneAt}</span>
           {contact && <p className="a-note">Fictional pharmacist {contact.staff} · {desk.saved ? 'Saved in this tab' : 'Storage unavailable. This entry lasts until you leave the work list.'}</p>}
@@ -230,9 +233,13 @@ function Detail({ p, data, desk }) {
             : 'Check for the prescriber’s reply.'}</p>}
         </div> : <button className="a-btn" onClick={mark}>{d.verb}</button>)}
         <span className="a-note"><Cite c={d.cite} /></span>
-      </div>
+      </div>}
       {isDana && <div>{!recorded && <a className="statement-link" href={'#/desk?p=' + p.id + '&via=electronic'}>Open electronic request</a>} <StatementLink /></div>}
-      {recorded ? <details className="a-method"><summary>Chart at the time of the {recorded.channel === 'Fax' ? 'fax' : 'request'}</summary><ClinicalDetail p={p} d={d} /></details> : <ClinicalDetail p={p} d={d} />}
+      {retailReceipt ? <details className="a-method">
+        <summary>Chart at the time of outreach</summary>
+        {d.fax && <FaxSheet fax={d.fax} />}
+        <ClinicalDetail p={p} d={d} />
+      </details> : recorded ? <details className="a-method"><summary>Chart at the time of the {recorded.channel === 'Fax' ? 'fax' : 'request'}</summary><ClinicalDetail p={p} d={d} /></details> : <ClinicalDetail p={p} d={d} />}
     </Frame>
   );
 }
@@ -286,19 +293,19 @@ function DanaEncounter({ p, data, desk }) {
   const recorded = desk.handoff.entry;
   const outcome = replyOutcome(p, recorded);
   const electronic = recorded ? recorded.channel === 'Electronic' : electronicDraft;
-  const sentAt = recorded && new Date(recorded.enteredAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  const originalFax = recorded ? { ...d.fax, ask: recorded.question } : d.fax;
   function mark() {
     desk.markDone(p.id);
     requestAnimationFrame(() => heading.current?.focus());
   }
   const fax = <div className="a-faxwrap">
-    <FaxSheet fax={d.fax} sent={Boolean(recorded)} />
-    {recorded && <span className="a-stamp">SENT {sentAt}</span>}
+    <FaxSheet fax={originalFax} sent={Boolean(recorded)} />
+    {recorded && <span className="a-stamp">MARKED SENT</span>}
   </div>;
   const original = electronic ? <section className="a-fax a-electronic-order">
     <div className="a-faxtop"><span>Electronic request</span><span>NewRxRequest</span></div>
     <dl><dt>To</dt><dd>{d.fax.to}</dd><dt>For</dt><dd>{p.name} · {p.id}</dd><dt>Drug</dt><dd>{d.prod.brand} · {a.current} mg on last fill</dd></dl>
-    <p className="a-ask">{d.fax.ask}</p>
+    <p className="a-ask">{originalFax.ask}</p>
     <p className="a-refs">Fictional request for the prescriber’s decision.</p>
   </section> : fax;
   return (
@@ -359,7 +366,10 @@ export default function Today({ data, initial, handoff }) {
   };
   const close = () => {
     desk.close();
-    requestAnimationFrame(() => (lastRow.current || document.querySelector('.a-row.on'))?.focus({ preventScroll: true }));
+    requestAnimationFrame(() => {
+      const target = lastRow.current?.isConnected ? lastRow.current : document.querySelector('.a-row.on, .a-retail-empty button');
+      target?.focus({ preventScroll: true });
+    });
   };
   if (focused) return <DanaEncounter p={data.patients[DANA_ID]} data={data} desk={desk} />;
   return (
@@ -390,7 +400,7 @@ export default function Today({ data, initial, handoff }) {
       </header>
       <RetailChart desk={desk} narrow={narrow} />
       <div ref={detailAnchor} className="a-split">
-        {!desk.p && <div className="a-retail-empty"><h3>No patients match both filters</h3><button className="a-btn" onClick={() => desk.filter === 'all' ? desk.setBarrier('all') : desk.setFilter('all')}>{desk.filter === 'all' ? 'Clear barrier filter' : 'Show all action times'}</button></div>}
+        {!desk.view.visible.length && <div className="a-retail-empty"><h3>No patients match both filters</h3><button className="a-btn" onClick={() => desk.filter === 'all' ? desk.setBarrier('all') : desk.setFilter('all')}>{desk.filter === 'all' ? 'Clear barrier filter' : 'Show all action times'}</button></div>}
         <div className="a-list">
           {desk.groups.map((g) => (
             <section key={g.key} aria-label={g.label}>
@@ -401,18 +411,20 @@ export default function Today({ data, initial, handoff }) {
                   const prod = data.products[x.product];
                   const deadline = a.action.by <= 0 ? 'today' : dateLabel(a.action.by);
                   const contact = desk.records[x.id];
-                  const loggedAction = x.id === DANA_ID && handoff.entry?.channel === 'Electronic' ? 'request logged' : a.action.kind === 'fax' ? 'fax sent' : 'done';
-                  const checked = x.id === DANA_ID && replyOutcome(x, handoff.entry);
-                  const rowStatus = checked ? (checked.complete ? 'order received' : 'still open') : contact?.next ? (contact.complete ? 'outreach logged' : 'still open') : desk.done[x.id] ? loggedAction : deadline;
+                  const loggedAction = a.action.kind === 'fax' ? 'fax sent' : 'done';
+                  const retailDone = contact?.resolved;
+                  const rowDone = x.id !== DANA_ID && (contact?.next ? retailDone : desk.done[x.id]);
+                  let rowStatus = x.followupStatus || (desk.done[x.id] ? loggedAction : deadline);
+                  if (contact?.next) rowStatus = retailDone ? 'barrier cleared' : contact.complete ? 'follow-up due' : 'still open';
                   return (
                     <li key={x.id}>
-                      <button className={`a-row${desk.sel === x.id ? ' on' : ''}${(desk.done[x.id] && x.id !== DANA_ID) ? ' done' : ''}`} onClick={(e) => openPatient(e.currentTarget, x.id)} aria-current={desk.sel === x.id}>
+                      <button className={`a-row${desk.sel === x.id ? ' on' : ''}${rowDone ? ' done' : ''}`} onClick={(e) => openPatient(e.currentTarget, x.id)} aria-current={desk.sel === x.id}>
                         <span className="a-rowtop">
                           <strong>{x.name}</strong>
                           {a.action.by != null && <span className={`a-due ${a.priority}`}>{rowStatus}</span>}
                         </span>
-                        <span className="a-rowmeta"><MiniLadder steps={prod.steps} current={a.current} next={a.next} target={x.target} />{prod.brand} {a.current}&nbsp;mg, week {a.week}</span>
-                        <span className="a-rowact">{checked ? checked.row : x.id === DANA_ID && handoff.entry ? `Check for a reply by ${dateLabel(handoff.entry.checkDay)}` : contact?.next || a.action.title}</span>
+                        <span className="a-rowmeta"><MiniLadder steps={prod.steps} current={a.current} next={a.next} target={x.target} />{x.followupStatus && 'Last fill · '}{prod.brand} {a.current}&nbsp;mg, week {a.week}</span>
+                        <span className="a-rowact">{x.followupStatus && `${SHIFT_STAFF} · `}{contact?.next || a.action.title}</span>
                       </button>
                     </li>
                   );

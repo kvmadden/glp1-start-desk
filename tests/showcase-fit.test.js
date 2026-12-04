@@ -205,7 +205,7 @@ describe.skipIf(!pw)('one-screen pages fit without scrolling', () => {
         await button('Save reply check').click();
         await page.reload();
         await handoff.waitFor();
-        expect(await handoff.innerText()).toMatch(/signed order for 0\.25 mg/i);
+        expect(await handoff.innerText()).toMatch(/signed dose of 0\.25 mg/i);
         expect(await handoff.innerText()).not.toContain(conflict.fields.order);
         expect(await handoff.innerText()).not.toMatch(/call Oak Hollow Clinic/i);
         await capture('signed-order');
